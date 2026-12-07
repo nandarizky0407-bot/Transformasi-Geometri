@@ -1,0 +1,2087 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transformasi Geometri · Slide Interaktif Kelas 9 SMP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EEF2FB; --ink:#0F172A; --muted:#5B6B85; --card:#FFFFFF; --line:#DCE4F2;
+  --accent:#4F46E5; --c-tr:#2563EB; --c-re:#7C3AED; --c-ro:#EA580C; --c-di:#059669; --c-ex:#DC2626;
+  --ok:#16A34A; --bad:#DC2626; --ok-bg:#EAF8EF; --bad-bg:#FDECEC;
+  --radius:16px; --shadow:0 10px 28px rgba(15,23,42,.10);
+  --font:'Poppins',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
+  --serif:Georgia,'Times New Roman',serif;
+  --mono:ui-monospace,'SF Mono',Menlo,Consolas,'Courier New',monospace;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:var(--font);background:var(--bg);color:var(--ink);overflow:hidden;-webkit-font-smoothing:antialiased}
+button{font-family:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#app{height:100vh;height:100dvh;display:flex;flex-direction:column}
+#progress{height:6px;flex:none;background:#D5DEF0}
+#progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--c-tr),var(--c-re),var(--c-ro),var(--c-di));transition:width .3s ease}
+#stage{flex:1;position:relative;min-height:0}
+.slide{position:absolute;inset:0;display:none;flex-direction:column;padding:clamp(10px,2.2vw,24px) clamp(12px,3vw,40px) 6px;overflow:hidden}
+.slide.active{display:flex;animation:fade .32s ease}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:2px 8px 20px 2px;scrollbar-width:thin}
+.scroll::-webkit-scrollbar{width:8px}
+.scroll::-webkit-scrollbar-thumb{background:#C3CFE6;border-radius:8px}
+.slide[data-m="translasi"]{--m:var(--c-tr)}
+.slide[data-m="refleksi"]{--m:var(--c-re)}
+.slide[data-m="rotasi"]{--m:var(--c-ro)}
+.slide[data-m="dilatasi"]{--m:var(--c-di)}
+.slide[data-m="ujian"]{--m:var(--c-ex)}
+.shead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:clamp(8px,1.4vw,14px)}
+.kicker{font-size:clamp(.62rem,1.4vw,.74rem);font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:#fff;background:var(--m,var(--accent));padding:.4em 1em;border-radius:999px;white-space:nowrap}
+h2.title{font-size:clamp(1.25rem,3.3vw,2.05rem);font-weight:800;letter-spacing:-.01em;margin:0}
+.sub{color:var(--muted);font-size:clamp(.84rem,1.7vw,1rem);margin:2px 0 0;width:100%}
+.grid{display:grid;gap:clamp(10px,1.6vw,18px)}
+.grid>*{min-width:0}
+.g2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.g3{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+@media(max-width:780px){.g2{grid-template-columns:1fr}}
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:clamp(12px,1.8vw,20px)}
+.card h3{font-size:clamp(.95rem,2vw,1.15rem);margin:0 0 10px;font-weight:800}
+.card p{line-height:1.6;font-size:clamp(.85rem,1.8vw,.98rem);margin:0 0 10px}
+.card p:last-child{margin-bottom:0}
+.lead{font-size:clamp(.9rem,1.9vw,1.05rem)}
+.tip,.memo{border-radius:14px;padding:12px 16px;margin-top:clamp(10px,1.6vw,16px);font-size:clamp(.83rem,1.8vw,.97rem);line-height:1.6}
+.tip{background:#FFF6DB;border-left:6px solid #F59E0B}
+.memo{background:color-mix(in srgb,var(--m,var(--accent)) 9%,#fff);border-left:6px solid var(--m,var(--accent))}
+.memo b{color:var(--m,var(--accent))}
+.fx{font-family:var(--serif);font-size:clamp(1rem,2.3vw,1.42rem);background:#F3F5FE;border-radius:12px;padding:10px 16px;display:inline-block;margin:4px 0}
+.fcard{border-top:4px solid var(--m,var(--accent));display:flex;flex-direction:column;gap:8px}
+.fcard .ex{color:var(--muted);font-size:clamp(.78rem,1.6vw,.88rem)}
+.fcard .ex b{color:var(--ink)}
+.btn{appearance:none;border:0;cursor:pointer;font-weight:700;border-radius:14px;padding:.72em 1.3em;font-size:clamp(.85rem,1.8vw,1rem);background:var(--m,var(--accent));color:#fff;box-shadow:0 5px 16px rgba(15,23,42,.20);transition:transform .15s,filter .15s;min-height:44px}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.06)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+.btn.ghost{background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:none}
+.btn.small{padding:.45em .95em;font-size:.82rem;min-height:36px;border-radius:11px}
+.rowbtns{display:flex;gap:10px;flex-wrap:wrap}
+/* ---- quiz ---- */
+.qcard{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:clamp(14px,2vw,22px);margin-bottom:14px;border-left:6px solid var(--m,var(--accent))}
+.qhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.qnum{display:inline-flex;align-items:center;gap:10px;font-weight:800;font-size:.78rem;color:var(--m,var(--accent));text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
+.lvchip{background:color-mix(in srgb,var(--m,var(--accent)) 12%,#fff);border-radius:999px;padding:.3em .8em;font-size:.68rem;letter-spacing:.04em}
+.qtext{font-size:clamp(.92rem,1.9vw,1.05rem);font-weight:600;line-height:1.55;margin-bottom:12px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:640px){.opts{grid-template-columns:1fr}}
+.opt{display:flex;gap:10px;align-items:center;text-align:left;padding:.6em .9em;border-radius:12px;border:2px solid var(--line);background:#fff;font-size:clamp(.85rem,1.7vw,.98rem);cursor:pointer;min-height:46px;font-weight:600;color:var(--ink);transition:border-color .15s,background .15s}
+.opt .letter{flex:none;width:26px;height:26px;border-radius:50%;background:#EEF2FB;display:grid;place-items:center;font-size:.78rem;font-weight:800;color:var(--muted)}
+.opt:hover:not(:disabled){border-color:var(--m,var(--accent))}
+.opt.sel{border-color:var(--m,var(--accent));background:color-mix(in srgb,var(--m,var(--accent)) 9%,#fff)}
+.opt.sel .letter{background:var(--m,var(--accent));color:#fff}
+.opt.right{border-color:var(--ok);background:var(--ok-bg)}
+.opt.right .letter{background:var(--ok);color:#fff}
+.opt.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.opt.wrong .letter{background:var(--bad);color:#fff}
+.opt:disabled{cursor:default;opacity:1}
+.opt.faded{opacity:.55}
+.qactions{display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}
+.fb{display:none;margin-top:12px;border-radius:12px;padding:12px 14px;font-size:clamp(.82rem,1.75vw,.95rem);line-height:1.6}
+.fb.show{display:block;animation:fade .25s ease}
+.fb.ok{background:var(--ok-bg);border-left:6px solid var(--ok)}
+.fb.no{background:var(--bad-bg);border-left:6px solid var(--bad)}
+.fb .verdict{font-weight:800;margin-bottom:4px}
+.fb .why{background:#fff;border-radius:10px;padding:10px 12px;margin-top:8px}
+.fb .why b{color:var(--m,var(--accent))}
+.scorechip{background:color-mix(in srgb,var(--m,var(--accent)) 12%,#fff);color:var(--m,var(--accent));font-weight:800;border-radius:999px;padding:.45em 1em;font-size:.85rem}
+/* ---- planes ---- */
+.planecard{padding:clamp(10px,1.4vw,16px)}
+.plane{max-width:560px;margin:0 auto}
+.plane svg{width:100%;height:auto;display:block;touch-action:none;border-radius:10px;background:#FDFEFF}
+.plane text{user-select:none;font-family:var(--font)}
+.pctl{display:flex;flex-direction:column;gap:12px}
+.pctl .row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pctl label{font-weight:700;font-size:clamp(.8rem,1.6vw,.9rem);min-width:110px}
+.pctl input[type=range]{flex:1;min-width:110px;accent-color:var(--m,var(--accent))}
+.valchip{font-family:var(--mono);background:#EEF2FB;border-radius:8px;padding:.25em .6em;font-weight:700;font-size:.9rem;min-width:56px;text-align:center}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{border:2px solid var(--line);background:#fff;border-radius:10px;padding:.5em .85em;font-weight:700;cursor:pointer;font-size:clamp(.78rem,1.6vw,.88rem);min-height:40px;color:var(--ink)}
+.seg button.on{background:var(--m,var(--accent));border-color:var(--m,var(--accent));color:#fff}
+.readout{font-family:var(--mono);font-size:clamp(.83rem,1.9vw,1rem);background:#0F172A;color:#E7F6E9;border-radius:12px;padding:12px 14px;line-height:1.8;word-break:break-word}
+.readout .hl{color:#FFD166;font-weight:700}
+.pnote{font-size:clamp(.74rem,1.5vw,.84rem);color:var(--muted);line-height:1.5}
+/* ---- navbar ---- */
+#navbar{flex:none;display:flex;align-items:center;gap:10px;padding:8px clamp(10px,3vw,28px) 12px}
+.navbtn{width:46px;height:46px;border-radius:14px;border:0;background:var(--accent);color:#fff;font-size:1.1rem;cursor:pointer;display:grid;place-items:center;box-shadow:0 4px 14px rgba(79,70,229,.35);transition:transform .15s}
+.navbtn:hover:not(:disabled){transform:translateY(-2px)}
+.navbtn:disabled{opacity:.35;box-shadow:none;cursor:default}
+.navbtn.ghosty{background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:none}
+#counter{font-weight:800;font-size:.88rem;background:#fff;border:2px solid var(--line);border-radius:12px;padding:.5em .9em;font-variant-numeric:tabular-nums}
+.spacer{flex:1}
+/* ---- cover ---- */
+.cover{background:linear-gradient(135deg,#312E81 0%,#4F46E5 45%,#7C3AED 76%,#DB2777 100%);color:#fff;justify-content:center;align-items:center;text-align:center;overflow-y:auto}
+.cover-inner{max-width:880px;margin:auto;padding:clamp(18px,4vw,40px) 10px;position:relative;z-index:2;display:flex;flex-direction:column;align-items:center}
+.cover-badge{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.4);padding:.55em 1.3em;border-radius:999px;font-weight:700;letter-spacing:.13em;font-size:clamp(.64rem,1.6vw,.8rem);text-transform:uppercase}
+.cover h1{font-size:clamp(2.1rem,7.5vw,4.2rem);font-weight:800;margin:.35em 0 .15em;letter-spacing:-.02em;line-height:1.08;text-shadow:0 6px 30px rgba(0,0,0,.3)}
+.tagline{font-size:clamp(.9rem,2.2vw,1.15rem);opacity:.94;max-width:640px;line-height:1.6}
+.chips{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:1.3em 0 .6em}
+.chip{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:.55em 1.05em;font-weight:700;font-size:clamp(.72rem,1.7vw,.9rem)}
+.cover-stats{font-size:clamp(.74rem,1.6vw,.88rem);opacity:.85;margin-bottom:1.4em}
+.cover .btn{background:#fff;color:var(--accent);font-size:clamp(.95rem,2.2vw,1.12rem);padding:.9em 1.9em;border-radius:999px}
+.cover-hint{font-size:.76rem;opacity:.75;margin-top:14px}
+.deco{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.45}
+.sh{animation:floaty 7s ease-in-out infinite alternate}
+.sh.s2{animation-delay:-2s}.sh.s3{animation-delay:-4s}.sh.s4{animation-delay:-1s}.sh.s5{animation-delay:-3s}.sh.s6{animation-delay:-5s}
+@keyframes floaty{from{transform:translateY(-12px) rotate(-4deg)}to{transform:translateY(14px) rotate(6deg)}}
+@media (prefers-reduced-motion:reduce){.sh,.slide.active{animation:none!important}}
+/* ---- maps & goals ---- */
+.goals{margin:0;padding-left:0;list-style:none;counter-reset:g}
+.goals li{counter-increment:g;position:relative;padding:9px 0 9px 40px;font-size:clamp(.85rem,1.8vw,.98rem);line-height:1.5;min-width:0}
+.goals li::before{content:counter(g);position:absolute;left:0;top:11px;width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:800;font-size:.82rem}
+.mapitem{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start;padding:10px 12px;border-radius:12px;margin-bottom:9px;background:color-mix(in srgb,var(--mc) 8%,#fff);border-left:5px solid var(--mc);min-width:0}
+.mapitem:last-child{margin-bottom:0}
+.mi-tr{--mc:var(--c-tr)}.mi-re{--mc:var(--c-re)}.mi-ro{--mc:var(--c-ro)}.mi-di{--mc:var(--c-di)}
+.mapitem .ico{flex:none;font-size:1.4rem;line-height:1;margin-top:2px}
+.mapitem b{display:block;font-size:clamp(.88rem,1.8vw,1rem)}
+.mapitem span{font-size:clamp(.78rem,1.6vw,.88rem);color:var(--muted);line-height:1.45}
+.flowcard{margin-top:clamp(10px,1.6vw,16px)}
+.flowsteps{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-weight:700;font-size:clamp(.8rem,1.7vw,.94rem)}
+.fstep{background:#EEF2FB;border-radius:10px;padding:.5em .9em}
+.farrow{color:var(--accent);font-weight:800}
+/* ---- table ---- */
+.tablewrap{overflow-x:auto;border-radius:14px;box-shadow:var(--shadow);background:#fff;margin-top:clamp(10px,1.6vw,16px)}
+table.quick{border-collapse:collapse;width:100%;min-width:660px;font-size:clamp(.8rem,1.7vw,.92rem)}
+table.quick th{background:var(--accent);color:#fff;text-align:left;padding:11px 14px;font-weight:700;white-space:nowrap}
+table.quick td{border-top:1px solid var(--line);padding:10px 14px;vertical-align:top;line-height:1.5}
+table.quick td.fx2{font-family:var(--serif);white-space:nowrap;font-size:1.02em}
+table.quick tr td:first-child{font-weight:700}
+.rowtr{box-shadow:inset 4px 0 0 var(--c-tr)}
+.rowre{box-shadow:inset 4px 0 0 var(--c-re)}
+.rowro{box-shadow:inset 4px 0 0 var(--c-ro)}
+.rowdi{box-shadow:inset 4px 0 0 var(--c-di)}
+/* ---- exam ---- */
+.examtop{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.dots{display:flex;gap:6px;flex-wrap:wrap}
+.dot{width:32px;height:32px;border-radius:10px;border:2px solid var(--line);background:#fff;font-weight:800;font-size:.74rem;display:grid;place-items:center;cursor:pointer;color:var(--muted)}
+.dot.cur{border-color:var(--c-ex);color:var(--c-ex);background:#FDECEC}
+.dot.done{background:var(--c-ex);border-color:var(--c-ex);color:#fff}
+.examnote ul{margin:6px 0 0;padding-left:20px;line-height:1.7;font-size:clamp(.82rem,1.75vw,.95rem)}
+/* ---- result ---- */
+.scorewrap{display:flex;gap:clamp(14px,3vw,36px);align-items:center;flex-wrap:wrap;justify-content:center}
+.scorecircle{position:relative;width:clamp(150px,26vw,210px)}
+.scorecircle svg{width:100%;height:auto;transform:rotate(-90deg)}
+.scorecircle .num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.scorecircle .num b{font-size:clamp(1.9rem,5vw,2.8rem);font-weight:800;line-height:1}
+.scorecircle .num span{font-size:clamp(.72rem,1.5vw,.85rem);color:var(--muted)}
+.pred{font-size:clamp(1.05rem,2.4vw,1.4rem);font-weight:800}
+.scoremini{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.sminichip{border-radius:999px;padding:.4em .9em;font-weight:700;font-size:.8rem}
+.sminichip.good{background:var(--ok-bg);color:var(--ok)}
+.sminichip.bad{background:var(--bad-bg);color:var(--bad)}
+details.acc{background:#fff;border-radius:12px;margin-bottom:10px;box-shadow:var(--shadow);overflow:hidden}
+details.acc summary{cursor:pointer;padding:14px 16px;font-weight:700;display:flex;gap:10px;align-items:center;list-style:none;font-size:clamp(.85rem,1.8vw,.96rem)}
+details.acc summary::-webkit-details-marker{display:none}
+details.acc summary .mark{font-size:1rem}
+details.acc .body{padding:4px 16px 16px;border-top:1px dashed var(--line);font-size:clamp(.82rem,1.75vw,.94rem);line-height:1.6}
+details.acc .body .qtext{font-size:1em}
+details.acc .ansline{margin:8px 0 4px}
+details.acc .why2{background:#F3F5FE;border-left:5px solid var(--accent);border-radius:10px;padding:10px 12px;margin-top:8px}
+/* ---- reflection ---- */
+.starrow{display:flex;align-items:center;gap:6px;justify-content:space-between;padding:8px 0;border-bottom:1px dashed var(--line);flex-wrap:wrap}
+.starrow:last-of-type{border-bottom:0}
+.starrow .lbl{font-weight:700;font-size:clamp(.85rem,1.8vw,.98rem)}
+.stars{display:flex;gap:2px}
+.star{background:none;border:0;font-size:1.45rem;cursor:pointer;color:#CBD5E1;padding:2px;line-height:1}
+.star.on{color:#F59E0B}
+.chk{position:relative;display:block;padding:10px 12px 10px 44px;border:2px solid var(--line);border-radius:12px;background:#fff;margin-bottom:8px;cursor:pointer;font-size:clamp(.84rem,1.8vw,.96rem);line-height:1.45;min-width:0}
+.chk input{position:absolute;left:14px;top:14px;width:20px;height:20px;accent-color:var(--accent);margin:0}
+.chk.done{border-color:var(--ok);background:var(--ok-bg)}
+textarea.refleksi{width:100%;min-height:86px;border:2px solid var(--line);border-radius:12px;padding:12px;font-family:inherit;font-size:clamp(.85rem,1.8vw,.96rem);resize:vertical;background:#FDFEFF}
+textarea.refleksi:focus{outline:none;border-color:var(--accent)}
+/* ---- overlay ---- */
+#overlay{position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;z-index:60;align-items:center;justify-content:center;padding:18px}
+#overlay.open{display:flex}
+.menucard{background:#fff;border-radius:20px;max-width:680px;width:100%;max-height:82dvh;overflow-y:auto;padding:clamp(16px,3vw,26px);position:relative}
+.menucard h3{margin:0 0 14px;font-size:1.1rem}
+.menuclose{position:absolute;top:12px;right:12px;width:38px;height:38px;border-radius:50%;border:0;background:#EEF2FB;font-size:1rem;cursor:pointer;font-weight:800}
+.mgroup{margin-bottom:14px}
+.mgroup h4{font-size:.7rem;text-transform:uppercase;color:var(--muted);letter-spacing:.09em;margin:0 0 7px}
+.mlinks{display:flex;flex-wrap:wrap;gap:8px}
+.mlink{border:2px solid var(--line);background:#fff;border-radius:10px;padding:.45em .75em;font-size:.78rem;font-weight:600;cursor:pointer;color:var(--ink)}
+.mlink:hover{border-color:var(--accent);color:var(--accent)}
+.mlink.cur{background:var(--accent);border-color:var(--accent);color:#fff}
+/* ---- misc ---- */
+.confetti{position:absolute;inset:0;pointer-events:none;z-index:3}
+.center{text-align:center}
+.mt{margin-top:clamp(10px,1.6vw,16px)}
+.muted{color:var(--muted)}
+.biginsight{background:linear-gradient(120deg,#312E81,#4F46E5);color:#fff;border-radius:18px;padding:clamp(14px,2.4vw,24px);margin-top:clamp(10px,1.6vw,16px);font-size:clamp(.88rem,1.9vw,1.05rem);line-height:1.65}
+.biginsight b{color:#FFD166}
+.noscript{padding:30px;text-align:center;font-size:1rem}
+/* ---- plane svg internals ---- */
+.plane .pgrid{stroke:#D9E1F2;stroke-width:.045}
+.plane .paxis{stroke:#334155;stroke-width:.09}
+.plane .plabel{font-size:.62px;fill:#8B98AD}
+.plane .pdrag{cursor:grab}
+.plane .pdrag:active{cursor:grabbing}
+@media(max-width:520px){#navbar .navbtn{width:42px;height:42px}}
+</style>
+</head>
+<body>
+<noscript><div class="noscript">Aktifkan JavaScript di perambanmu untuk menggunakan slide interaktif ini.</div></noscript>
+<div id="app">
+  <div id="progress" aria-hidden="true"><i></i></div>
+  <main id="stage">
+
+  <!-- ============ SLIDE 1 · COVER ============ -->
+  <section class="slide cover" data-group="Pembuka" data-title="Cover">
+    <svg class="deco" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <circle class="sh" cx="140" cy="150" r="34" fill="none" stroke="#fff" stroke-width="3"/>
+      <rect class="sh s2" x="980" y="90" width="90" height="90" rx="16" fill="none" stroke="#fff" stroke-width="3" transform="rotate(14 1025 135)"/>
+      <polygon class="sh s3" points="150,560 210,470 270,560" fill="none" stroke="#fff" stroke-width="3"/>
+      <circle class="sh s4" cx="1050" cy="560" r="46" fill="rgba(255,255,255,.14)"/>
+      <rect class="sh s5" x="60" y="330" width="56" height="56" rx="10" fill="rgba(255,255,255,.14)" transform="rotate(-12 88 358)"/>
+      <line class="sh s6" x1="700" y1="40" x2="760" y2="100" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+      <polygon class="sh s2" points="860,640 900,585 940,640" fill="rgba(255,255,255,.14)"/>
+    </svg>
+    <div class="cover-inner">
+      <span class="cover-badge">📐 Matematika · Kelas 9 SMP</span>
+      <h1>Transformasi Geometri</h1>
+      <p class="tagline">Belajar memindahkan titik dan bangun di bidang koordinat: geser, cermin, putar, dan perbesar — lewat eksperimen interaktif, rumus cepat, dan kuis seru!</p>
+      <div class="chips">
+        <span class="chip">➜ Translasi</span>
+        <span class="chip">🪞 Refleksi</span>
+        <span class="chip">🔄 Rotasi</span>
+        <span class="chip">🔍 Dilatasi</span>
+      </div>
+      <div class="cover-stats">25 slide &nbsp;•&nbsp; 4 laboratorium koordinat interaktif &nbsp;•&nbsp; 20 soal kuis + 10 soal ujian</div>
+      <button class="btn" id="btn-start">🚀 Mulai Belajar</button>
+      <p class="cover-hint">atau gunakan tombol ← → pada keyboard untuk berpindah slide</p>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 2 · TUJUAN & PETA MATERI ============ -->
+  <section class="slide" data-group="Pembuka" data-title="Tujuan & Peta Materi">
+    <div class="shead">
+      <span class="kicker">Pembuka</span>
+      <h2 class="title">Tujuan Belajar &amp; Peta Materi 🗺️</h2>
+      <p class="sub">Empat kemampuan yang akan kamu kuasai hari ini, dan peta perjalanan belajarmu.</p>
+    </div>
+    <div class="scroll">
+      <div class="grid g2">
+        <div class="card">
+          <h3>🎯 Tujuan Pembelajaran</h3>
+          <ol class="goals">
+            <li>Menjelaskan pengertian <b>transformasi geometri</b> serta istilah objek, bayangan, dan pemetaan.</li>
+            <li>Menentukan bayangan <b>titik, garis, dan bangun</b> oleh translasi, refleksi, rotasi, dan dilatasi di bidang koordinat Kartesius.</li>
+            <li>Menggunakan <b>rumus cepat</b> untuk menentukan bayangan tanpa menggambar satu per satu.</li>
+            <li>Menyelesaikan soal cerita dan <b>komposisi dua transformasi</b>, lalu menguji kemampuan lewat kuis dan ujian akhir.</li>
+          </ol>
+        </div>
+        <div class="card">
+          <h3>🧭 Peta Materi</h3>
+          <div class="mapitem mi-tr"><span class="ico">➜</span><div><b>1 · Translasi (Pergeseran)</b><span>Menggeser titik/bangun sejauh vektor tertentu — seperti berjalan lurus di peta.</span></div></div>
+          <div class="mapitem mi-re"><span class="ico">🪞</span><div><b>2 · Refleksi (Pencerminan)</b><span>Membayangkan titik/bangun di cermin: sumbu X, sumbu Y, atau garis y&nbsp;=&nbsp;x.</span></div></div>
+          <div class="mapitem mi-ro"><span class="ico">🔄</span><div><b>3 · Rotasi (Perputaran)</b><span>Memutar titik/bangun mengelilingi pusat tertentu sebesar sudut tertentu.</span></div></div>
+          <div class="mapitem mi-di"><span class="ico">🔍</span><div><b>4 · Dilatasi (Perbesaran/Perkecilan)</b><span>Mengubah ukuran bangun dengan faktor skala k terhadap pusat tertentu.</span></div></div>
+        </div>
+      </div>
+      <div class="card flowcard">
+        <h3>🛤️ Alur Belajar Setiap Materi</h3>
+        <div class="flowsteps">
+          <span class="fstep">① Konsep</span><span class="farrow">➜</span>
+          <span class="fstep">② Eksplorasi (Lab Koordinat)</span><span class="farrow">➜</span>
+          <span class="fstep">③ Rumus Cepat</span><span class="farrow">➜</span>
+          <span class="fstep">④ Kuis 5 Soal</span><span class="farrow">➜</span>
+          <span class="fstep">🏆 Ujian Akhir 10 Soal</span>
+        </div>
+        <p class="muted mt" style="margin-bottom:0">💡 Tips: gesek/gunakan tombol <b>←</b> dan <b>→</b> (atau tombol navigasi di bawah) untuk pindah slide. Tekan tombol ☰ untuk melihat daftar semua slide.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 3 · APA ITU TRANSFORMASI ============ -->
+  <section class="slide" data-group="Pembuka" data-title="Apa Itu Transformasi?">
+    <div class="shead">
+      <span class="kicker">Pembuka · Konsep Dasar</span>
+      <h2 class="title">Apa Itu Transformasi Geometri? 🤔</h2>
+      <p class="sub">Sebelum bermain rumus, pahami dulu "aturan permainan"-nya.</p>
+    </div>
+    <div class="scroll">
+      <div class="grid g2">
+        <div>
+          <div class="card">
+            <h3>📘 Definisi</h3>
+            <p><b>Transformasi geometri</b> adalah pemetaan (perubahan posisi atau ukuran) setiap titik pada bidang mengikuti <b>aturan tertentu</b>. Titik aslinya disebut <b>objek</b> (P), dan hasilnya disebut <b>bayangan</b> (P′, dibaca "P aksen").</p>
+            <p style="text-align:center"><span class="fx">P(x, y) ⟶ P′(x′, y′)</span></p>
+            <p>Ada <b>4 transformasi</b> yang akan kita pelajari: <b style="color:var(--c-tr)">translasi</b>, <b style="color:var(--c-re)">refleksi</b>, <b style="color:var(--c-ro)">rotasi</b>, dan <b style="color:var(--c-di)">dilatasi</b>. Masing-masing punya "aturan main" berbeda — dan setiap aturan punya rumus cepat!</p>
+          </div>
+          <div class="card mt">
+            <h3>🔑 Istilah Penting</h3>
+            <p><b>Objek → Bayangan:</b> titik awal sebelum diubah (P, A, B) dan hasil sesudahnya (P′, A′, B′).</p>
+            <p><b>Pemetaan:</b> aturan yang "memasangkan" setiap objek dengan bayangannya, dilambangkan misalnya P ⟼ P′.</p>
+            <p><b>Kongruen vs Sebangun:</b> kongruen = bentuk dan ukuran sama persis; sebangun = bentuk sama tetapi ukuran bisa berbeda. Tiga transformasi pertama menghasilkan bayangan yang <b>kongruen</b>, sedangkan dilatasi menghasilkan bayangan yang <b>sebangun</b>.</p>
+          </div>
+        </div>
+        <div class="card planecard">
+          <h3>🕹️ Papan Koordinat Mini — Coba Sendiri!</h3>
+          <p class="muted" style="font-size:.85rem">Klik/tap di mana saja pada bidang koordinat untuk meletakkan titik. Perhatikan nama kuadrannya!</p>
+          <div class="plane" id="pl-mini"></div>
+          <div class="readout" id="ro-mini">Klik pada bidang di atas untuk meletakkan titik pertamamu…</div>
+          <p class="pnote mt">Bidang koordinat Kartesius terbagi <b>4 kuadran</b>: Kuadran I (+,+), II (−,+), III (−,−), IV (+,−). Membaca koordinat dengan lancar adalah kunci utama menguasai transformasi.</p>
+        </div>
+      </div>
+      <div class="tip">💡 <b>Mengapa penting?</b> Transformasi dipakai di mana pun: desain grafis dan game (memindahkan karakter), animasi film, ornamen batik (refleksi & rotasi), denah peta berskala (dilatasi), hingga arah angin dan roda gigi (rotasi). Setelah paham aturannya, kamu bisa <b>memprediksi bayangan tanpa menggambar</b>.</div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 4 · TRANSLASI KONSEP ============ -->
+  <section class="slide" data-m="translasi" data-group="Translasi" data-title="Translasi · Konsep">
+    <div class="shead">
+      <span class="kicker">Materi 1 · Translasi</span>
+      <h2 class="title">Translasi: Menggeser Tanpa Mengubah Bentuk ➜</h2>
+      <p class="sub">Translasi (pergeseran) memindahkan semua titik <b>sejauh sama</b> dan <b>searah sama</b>.</p>
+    </div>
+    <div class="scroll">
+      <div class="grid g2">
+        <div>
+          <div class="card">
+            <h3>📘 Apa itu Translasi?</h3>
+            <p>Translasi adalah transformasi yang memindahkan setiap titik pada bangun <b>sejauh dan searah</b> dengan vektor tertentu. Vektor translasi ditulis <b>T = (a, b)</b>: angka <b>a</b> = pergeseran horizontal (kanan +, kiri −), angka <b>b</b> = pergeseran vertikal (atas +, bawah −).</p>
+            <p style="text-align:center"><span class="fx">P(x, y) ⟶<sup> T(a, b)</sup> P′(x + a, y + b)</span></p>
+            <p>Karena hanya "dipindah", bentuk, ukuran, dan arah bangun <b>tidak berubah</b> — bayangannya <b>kongruen</b> dengan objeknya.</p>
+          </div>
+          <div class="card mt">
+            <h3>🚶 Contoh di Kehidupan Nyata</h3>
+            <p>🛗 Orang naik <b>eskalator</b> (semua bagian tubuh bergeser sama), ♟️ langkah <b>bidak benteng</b> di catur, 🧊 menggeser <b>laci</b> meja, 🧩 menggeser potongan puzzle di layar ponsel, dan 📱 ikon yang dipindah ke layar utama — semuanya translasi!</p>
+          </div>
+        </div>
+        <div>
+          <div class="card planecard">
+            <h3>🎨 Ilustrasi: Segitiga Digeser T(4, −1)</h3>
+            <div class="plane" id="il-trans"></div>
+            <p class="pnote">Setiap titik A, B, C bergeser 4 satuan ke kanan dan 1 satuan ke bawah menjadi A′, B′, C′. Bangun hasilnya sama persis, hanya posisinya yang pindah.</p>
+          </div>
+          <div class="card mt">
+            <h3>⭐ Sifat-Sifat Translasi</h3>
+            <p>① Semua titik bergeser <b>jauhnya sama, arahnya sama</b> (sejajar).</p>
+            <p>② Bentuk, ukuran, dan orientasi bangun <b>tidak berubah</b> → bayangan kongruen.</p>
+            <p>③ Cukup menggeser <b>satu titik</b>, seluruh bangun ikut bergeser dengan aturan yang sama.</p>
+            <p>④ Jika T = (0, 0), bangun tidak berpindah sama sekali.</p>
+          </div>
+        </div>
+      </div>
+      <div class="tip">💡 <b>Cara cepat membaca vektor:</b> tulis dulu pergeseran horizontalnya (kanan = +, kiri = −), lalu vertikalnya (atas = +, bawah = −). "Geser 3 ke kanan dan 2 ke bawah" berarti T = (3, −2).</div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 5 · TRANSLASI LAB ============ -->
+  <section class="slide" data-m="translasi" data-group="Translasi" data-title="Translasi · Lab Koordinat">
+    <div class="shead">
+      <span class="kicker">Translasi · Eksplorasi</span>
+      <h2 class="title">Laboratorium Koordinat: Ayo Menggeser! 🧪</h2>
+      <p class="sub">Tarik titik biru di bidang koordinat, atur vektor T = (a, b), lalu amati bayangannya.</p>
+    </div>
+    <div class="scroll">
+      <div class="grid g2">
+        <div class="card planecard">
+          <h3>🕹️ Bidang Interaktif</h3>
+          <div class="plane" id="pl-trans"></div>
+        </div>
+        <div class="card pctl">
+          <h3>⚙️ Panel Kendali</h3>
+          <div class="row"><label>Mode objek</label><div class="seg" id="seg-trans-mode"><button data-v="titik" class="on">Titik</button><button data-v="segitiga">Segitiga</button></div></div>
+          <div class="row"><label>a (geser kanan/kiri)</label><input type="range" id="sl-trans-a" min="-6" max="6" step="1" value="4"><span class="valchip" id="vc-trans-a">4</span></div>
+          <div class="row"><label>b (geser atas/bawah)</label><input type="range" id="sl-trans-b" min="-6" max="6" step="1" value="-1"><span class="valchip" id="vc-trans-b">−1</span></div>
+          <div class="rowbtns">
+            <button class="btn small" id="btn-trans-acak">🎲 Acak Titik</button>
+            <button class="btn small ghost" id="btn-trans-reset">↺ Reset</button>
+          </div>
+          <div class="readout" id="ro-trans">…</div>
+          <p class="pnote">🧠 Amati: apapun posisi titiknya, semua bayangan bergeser <b>sama jauh dan searah</b> dengan panah. Itulah sifat khas translasi. Bayangan tetap <b>kongruen</b> dengan objeknya.</p>
+        </div>
+      </div>
+      <div class="tip">💡 <b>Tantangan:</b> atur vektor menjadi T = (−5, 3) lalu tarik titik ke (6, −4). Di mana bayangannya? Hitung dulu dengan rumus, baru tarik untuk memeriksa: jawabannya (1, −1)!</div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 6 · TRANSLASI RUMUS ============ -->
+  <section class="slide" data-m="translasi" data-group="Translasi" data-title="Translasi · Rumus Cepat">
+    <div class="shead">
+      <span class="kicker">Translasi · Rumus Cepat</span>
+      <h2 class="title">Kartu Rumus Cepat: Translasi ⚡</h2>
+      <p class="sub">Hafal 5 kartu ini — semua soal translasi pasti bisa diselesaikan!</p>
+    </div>
+    <div class="scroll">
+      <div class="grid g3">
+        <div class="card fcard">
+          <h3>① Rumus Utama</h3>
+          <span class="fx">P(x, y) ⟶ P′(x + a, y + b)</span>
+          <p>oleh T = (a, b). Angka a masuk ke x, angka b masuk ke y.</p>
+          <p class="ex">Contoh: P(2, 3) oleh T(5, −1) ⟶ P′(2+5, 3−1) = <b>P′(7, 2)</b></p>
+        </div>
+        <div class="card fcard">
+          <h3>② Hanya Horizontal — T(a, 0)</h3>
+          <span class="fx">(x, y) ⟶ (x + a, y)</span>
+          <p>Hanya x yang berubah. a &gt; 0 ke kanan, a &lt; 0 ke kiri.</p>
+          <p class="ex">Contoh: T(−4, 0): P(1, 5) ⟶ <b>P′(−3, 5)</b> (geser kiri 4)</p>
+        </div>
+        <div class="card fcard">
+          <h3>③ Hanya Vertikal — T(0, b)</h3>
+          <span class="fx">(x, y) ⟶ (x, y + b)</span>
+          <p>Hanya y yang berubah. b &gt; 0 ke atas, b &lt; 0 ke bawah.</p>
+          <p class="ex">Contoh: T(0, 6): P(3, −2) ⟶ <b>P′(3, 4)</b> (geser atas 6)</p>
+        </div>
+        <div class="card fcard">
+          <h3>④ Mencari Vektor Translasi</h3>
+          <span class="fx">T = P′ − P = (x′ − x, y′ − y)</span>
+          <p>Jika bayangan diketahui, vektor = "posisi akhir dikurangi posisi awal".</p>
+          <p class="ex">Contoh: P(1, 4) ⟶ P′(6, 2), maka T = (6−1, 2−4) = <b>T(5, −2)</b></p>
+        </div>
+        <div class="card fcard">
+          <h3>⑤ Mencari Objek (kebalikan)</h3>
+          <span class="fx">P = P′ − T</span>
+          <p>Objek = bayangan "dikurangi mundur" oleh vektor yang sama.</p>
+          <p class="ex">Contoh: P′(0, 1) oleh T(−3, 2) ⟶ P(0+3, 1−2) = <b>P(3, −1)</b></p>
+        </div>
+        <div class="card fcard">
+          <h3>⑥ Bayangan Garis / Bangun</h3>
+          <span class="fx">ganti x ⟶ (x − a), y ⟶ (y − b)</span>
+          <p>Substitusikan ke persamaan garis, lalu sederhanakan.</p>
+          <p class="ex">Contoh: y = 2x + 1 oleh T(2, −3): y + 3 = 2(x − 2) + 1 ⟶ <b>y = 2x − 6</b></p>
+        </div>
+      </div>
+      <div class="memo">🧠 <b>Jembatan Keledai:</b> <b>x selalu bergaul dengan a, y selalu bergaul dengan b</b> — tinggal dijumlahkan, termasuk tanda negatifnya! Translasi <b>tidak pernah menukar</b> posisi x dan y, dan tidak pernah mengubah tanda secara otomatis.</div>
+      <div class="card mt">
+        <h3>✏️ Contoh Cepat (3 Langkah)</h3>
+        <p><b>Soal:</b> Tentukan bayangan A(−3, 5) oleh translasi T(4, −2).</p>
+        <p>① Identifikasi: a = 4, b = −2 &nbsp;&nbsp; ② x′ = −3 + 4 = <b>1</b> &nbsp;&nbsp; ③ y′ = 5 + (−2) = <b>3</b> &nbsp;⟶&nbsp; <b>A′(1, 3)</b> ✅</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 7 · TRANSLASI KUIS ============ -->
+  <section class="slide" data-m="translasi" data-group="Translasi" data-title="Translasi · Kuis 5 Soal">
+    <div class="shead">
+      <span class="kicker">Translasi · Uji Dirimu</span>
+      <h2 class="title">Kuis Translasi — 5 Soal ✏️</h2>
+      <p class="sub">Pilih satu jawaban pada setiap soal, lalu tekan <b>Cek Jawaban</b> untuk melihat hasil dan pembahasannya.</p>
+    </div>
+    <div class="scroll">
+      <div id="quiz-translasi"></div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 8 · REFLEKSI KONSEP ============ -->
+  <section class="slide" data-m="refleksi" data-group="Refleksi" data-title="Refleksi · Konsep">
+    <div class="shead">
+      <span class="kicker">Materi 2 · Refleksi</span>
+      <h2 class="title">Refleksi: Bermain Cermin 🪞</h2>
+      <p class="sub">Refleksi (pencerminan) menghasilkan bayangan seperti bayanganmu di cermin — terbalik!</p>
+    </div>
+    <div class="scroll">
+      <div class="grid g2">
+        <div>
+          <div class="card">
+            <h3>📘 Apa itu Refleksi?</h3>
+            <p>Refleksi adalah transformasi yang memetakan setiap titik ke bayangannya melalui <b>garis cermin</b> (atau titik pusat cermin). Jarak titik ke cermin <b>sama dengan</b> jarak bayangannya ke cermin, tetapi di sisi yang berlawanan.</p>
+            <p style="text-align:center"><span class="fx">jarak P ke cermin = jarak P′ ke cermin</span></p>
+            <p>Cermin yang paling sering dipakai: <b>sumbu X</b>, <b>sumbu Y</b>, <b>titik asal O(0, 0)</b>, serta garis <b>y = x</b> dan <b>y = −x</b>.</p>
+          </div>
+          <div class="card mt">
+            <h3>🦋 Contoh di Kehidupan Nyata</h3>
+            <p>🪞 bayangan di depan kaca, 🦋 simetri sayap kupu-kupu, 🏔️ gunung dan bayangannya di permukaan danau yang tenang, 👐 telapak tangan kiri-kanan (cermin satu sama lain), dan 🎭 ornamen batik yang bercermin kiri-kanan.</p>
+          </div>
+        </div>
+        <div>
+          <div class="card planecard">
+            <h3>🎨 Ilustrasi: Segitiga Dicerminkan thd Sumbu Y</h3>
+            <div class="plane" id="il-refl"></div>
+            <p class="pnote">Sumbu Y berperan sebagai cermin. Jarak A ke sumbu Y = 3, jarak A′ ke sumbu Y juga 3 — tetapi arahnya berlawanan.</p>
+          </div>
+          <div class="card mt">
+            <h3>⭐ Sifat-Sifat Refleksi</h3>
+            <p>① Jarak setiap titik ke cermin <b>sama dengan</b> jarak bayangannya ke cermin.</p>
+            <p>② Bayangan <b>kongruen</b> dengan objek (bentuk & ukuran sama), tetapi <b>orientasi terbalik</b> — arah putar berlawanan jarum jam menjadi searah jarum jam.</p>
+            <p>③ Titik yang <b>terletak tepat pada cermin</b> tidak berpindah (bayangannya dirinya sendiri).</p>
+            <p>④ Garis penghubung P ke P′ selalu <b>tegak lurus</b> garis cermin.</p>
+          </div>
+        </div>
+      </div>
+      <div class="tip">💡 <b>Kata kunci soal:</b> "dicerminkan", "dipantulkan", "refleksi terhadap/pada" — semua berarti refleksi. Perhatikan baik-baik <b>di mana</b> cerminnya, karena rumusnya berbeda untuk setiap cermin!</div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 9 · REFLEKSI LAB ============ -->
+  <section class="slide" data-m="refleksi" data-group="Refleksi" data-title="Refleksi · Lab Koordinat">
+    <div class="shead">
+      <span class="kicker">Refleksi · Eksplorasi</span>
+      <h2 class="title">Laboratorium Cermin Interaktif 🪞</h2>
+      <p class="sub">Tarik titik ungu, pilih cerminnya, lalu amati di mana bayangan berpijak.</p>
+    </div>
+    <div class="scroll">
+      <div class="grid g2">
+        <div class="card planecard">
+          <h3>🕹️ Bidang Interaktif</h3>
+          <div class="plane" id="pl-refl"></div>
+        </div>
+        <div class="card pctl">
+          <h3>⚙️ Panel Kendali</h3>
+          <div class="row"><label>Pilih cermin</label><div class="seg" id="seg-refl-mirror"><button data-v="X" class="on">Sumbu X</button><button data-v="Y">Sumbu Y</button><button data-v="yx">y = x</button><button data-v="y-x">y = −x</button><button data-v="O">Titik O</button></div></div>
+          <div class="rowbtns">
+            <button class="btn small" id="btn-refl-acak">🎲 Acak Titik</button>
+            <button class="btn small ghost" id="btn-refl-reset">↺ Reset</button>
+          </div>
+          <div class="readout" id="ro-refl">…</div>
+          <p class="pnote">🧠 Amati: garis putus-putus penghubung P dan P′ selalu <b>tegak lurus cermin</b>, dan kedua titik <b>sama jauh</b> dari cermin. Jika titik ditarik tepat ke cermin, bayangannya menempel pada objeknya!</p>
+        </div>
+      </div>
+      <div class="tip">💡 <b>Tantangan:</b> letakkan titik di (4, 2), cermin <b>y = x</b>. Prediksi dulu bayangannya, lalu periksa! (Jawaban: (2, 4) — x dan y bertukar tempat.)</div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 10 · REFLEKSI RUMUS ============ -->
+  <section class="slide" data-m="refleksi" data-group="Refleksi" data-title="Refleksi · Rumus Cepat">
+    <div class="shead">
+      <span class="kicker">Refleksi · Rumus Cepat</span>
+      <h2 class="title">Kartu Rumus Cepat: Refleksi ⚡</h2>
+      <p class="sub">Setiap cermin punya rumusnya sendiri. Kenali polanya, jangan hafal dengan terpeleset!</p>
+    </div>
+    <div class="scroll">
+      <div class="grid g3">
+        <div class="card fcard">
+          <h3>① Sumbu X (y = 0)</h3>
+          <span class="fx">(x, y) ⟶ (x, −y)</span>
+          <p>Hanya y yang berubah tanda — titik "dibalik" menembus sumbu X.</p>
+          <p class="ex">Contoh: P(5, −2) ⟶ <b>P′(5, 2)</b></p>
+        </div>
+        <div class="card fcard">
+          <h3>② Sumbu Y (x = 0)</h3>
+          <span class="fx">(x, y) ⟶ (−x, y)</span>
+          <p>Hanya x yang berubah tanda.</p>
+          <p class="ex">Contoh: P(5, −2) ⟶ <b>P′(−5, −2)</b></p>
+        </div>
+        <div class="card fcard">
+          <h3>③ Titik Asal O(0, 0)</h3>
+          <span class="fx">(x, y) ⟶ (−x, −y)</span>
+          <p>Koordinat berdua berubah tanda — sama seperti rotasi 180°.</p>
+          <p class="ex">Contoh: P(5, −2) ⟶ <b>P′(−5, 2)</b></p>
+        </div>
+        <div class="card fcard">
+          <h3>④ Garis y = x</h3>
+          <span class="fx">(x, y) ⟶ (y, x)</span>
+          <p>x dan y <b>bertukar tempat</b> — tidak ada yang berubah tanda.</p>
+          <p class="ex">Contoh: P(5, −2) ⟶ <b>P′(−2, 5)</b></p>
+        </div>
+        <div class="card fcard">
+          <h3>⑤ Garis y = −x</h3>
+          <span class="fx">(x, y) ⟶ (−y, −x)</span>
+          <p>Bertukar tempat <b>dan</b> berdua berubah tanda.</p>
+          <p class="ex">Contoh: P(5, −2) ⟶ <b>P′(2, −5)</b></p>
+        </div>
+        <div class="card fcard">
+          <h3>⑥ Garis Vertikal x = h &amp; Horizontal y = k</h3>
+          <span class="fx">x = h: (x, y) ⟶ (2h − x, y)</span>
+          <span class="fx">y = k: (x, y) ⟶ (x, 2k − y)</span>
+          <p>"Lompat dua kali sejauh cermin" — koordinat yang melawan cermin berubah.</p>
+          <p class="ex">Contoh: P(5, −2) di cermin x = 3 ⟶ (2·3−5, −2) = <b>P′(1, −2)</b></p>
+        </div>
+      </div>
+      <div class="memo">🧠 <b>Jembatan Keledai:</b> <b>Cermin sumbu X ⟶ y kena minus.</b> <b>Cermin sumbu Y ⟶ x kena minus.</b> <b>Cermin y = x ⟶ silang tukar.</b> <b>Cermin y = −x ⟶ silang tukar + dua-duanya minus.</b> <b>Cermin O ⟶ dua-duanya minus.</b> Yang "melawan" cermin itulah yang berubah!</div>
+      <div class="card mt">
+        <h3>✏️ Contoh Cepat (3 Langkah)</h3>
+        <p><b>Soal:</b> Tentukan bayangan Q(2, 6) oleh refleksi terhadap garis y = x.</p>
+        <p>① Kenali cermin: y = x ⟶ rumus (y, x). &nbsp;&nbsp; ② Tukar: x′ = y = <b>6</b>, y′ = x = <b>2</b>. &nbsp;&nbsp; ③ Hasil: <b>Q′(6, 2)</b> ✅ — cek: jarak Q ke garis y = x memang sama dengan jarak Q′.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 11 · REFLEKSI KUIS ============ -->
+  <section class="slide" data-m="refleksi" data-group="Refleksi" data-title="Refleksi · Kuis 5 Soal">
+    <div class="shead">
+      <span class="kicker">Refleksi · Uji Dirimu</span>
+      <h2 class="title">Kuis Refleksi — 5 Soal ✏️</h2>
+      <p class="sub">Pilih jawaban, tekan <b>Cek Jawaban</b>, lalu baca pembahasannya dengan saksama.</p>
+    </div>
+    <div class="scroll">
+      <div id="quiz-refleksi"></div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 12 · ROTASI KONSEP ============ -->
+  <section class="slide" data-m="rotasi" data-group="Rotasi" data-title="Rotasi · Konsep">
+    <div class="shead">
+      <span class="kicker">Materi 3 · Rotasi</span>
+      <h2 class="title">Rotasi: Berputar di Sekitar Pusat 🔄</h2>
+      <p class="sub">Rotasi (perputaran) memutar titik atau bangun mengelilingi sebuah pusat dengan sudut tertentu.</p>
+    </div>
+    <div class="scroll">
+      <div class="grid g2">
+        <div>
+          <div class="card">
+            <h3>📘 Apa itu Rotasi?</h3>
+            <p>Rotasi adalah transformasi yang memutar setiap titik mengelilingi <b>pusat rotasi</b> sebesar <b>sudut tertentu</b>. Ditulis <b>R(pusat, sudut)</b>, contoh R(O, 90°) artinya berputar 90° dengan pusat di titik asal O.</p>
+            <p style="text-align:center"><span class="fx">Sudut positif (+) = berlawanan arah jarum jam ↺<br>Sudut negatif (−) = searah jarum jam ↻</span></p>
+            <p>Jarak setiap titik ke pusat <b>tidak berubah</b> — titik hanya "berjalan mengelilingi" pusat pada lintasan lingkaran.</p>
+          </div>
+          <div class="card mt">
+            <h3>⏰ Contoh di Kehidupan Nyata</h3>
+            <p>🕰️ jarum <b>jam</b>, 🚪 membuka <b>pintu</b> (putar engselnya), 🎡 <b>bianglala</b>, 💨 baling-baling <b>kipas</b>, ⚙️ roda gigi, dan 🎠 putaran kompas. Perhatikan: pusatnya selalu tetap di satu titik!</p>
+          </div>
+        </div>
+        <div>
+          <div class="card planecard">
+            <h3>🎨 Ilustrasi: Titik Diputar R(O, 90°)</h3>
+            <div class="plane" id="il-rot"></div>
+            <p class="pnote">Titik P berputar 90° berlawanan arah jarum jam dengan pusat O. Jarak OP = jarak OP′, dan sudut P–O–P′ besarnya 90°.</p>
+          </div>
+          <div class="card mt">
+            <h3>⭐ Sifat-Sifat Rotasi</h3>
+            <p>① Jarak setiap titik ke pusat rotasi <b>tidak berubah</b>.</p>
+            <p>② Sudut antara garis pusat–objek dan pusat–bayangan <b>sebesar sudut rotasi</b>.</p>
+            <p>③ Bayangan <b>kongruen</b> dengan objek — bentuk dan ukuran sama, hanya berputar.</p>
+            <p>④ Rotasi 360° mengembalikan bangun ke posisi semula; rotasi 180° sama hasilnya dengan refleksi terhadap titik pusat.</p>
+          </div>
+        </div>
+      </div>
+      <div class="tip">💡 <b>Kata kunci soal:</b> "dirotasi/diputar sejauh … searah jarum jam" berarti sudut <b>negatif</b>, "berlawanan arah jarum jam" berarti sudut <b>positif</b>. Dan ingat: 270° berlawanan = 90° searah (hasilnya sama)!</div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 13 · ROTASI LAB ============ -->
+  <section class="slide" data-m="rotasi" data-group="Rotasi" data-title="Rotasi · Lab Koordinat">
+    <div class="shead">
+      <span class="kicker">Rotasi · Eksplorasi</span>
+      <h2 class="title">Laboratorium Perputaran 🔄</h2>
+      <p class="sub">Tarik titik oranye dan pusat rotasinya, pilih sudut, lalu saksikan putarannya.</p>
+    </div>
+    <div class="scroll">
+      <div class="grid g2">
+        <div class="card planecard">
+          <h3>🕹️ Bidang Interaktif</h3>
+          <div class="plane" id="pl-rot"></div>
+        </div>
+        <div class="card pctl">
+          <h3>⚙️ Panel Kendali</h3>
+          <div class="row"><label>Pilih sudut</label><div class="seg" id="seg-rot-ang"><button data-v="90" class="on">+90° ↺</button><button data-v="-90">−90° ↻</button><button data-v="180">180°</button></div></div>
+          <div class="rowbtns">
+            <button class="btn small" id="btn-rot-acak">🎲 Acak Titik</button>
+            <button class="btn small ghost" id="btn-rot-reset">↺ Reset</button>
+          </div>
+          <div class="readout" id="ro-rot">…</div>
+          <p class="pnote">🧠 Pusat rotasi (titik bertanda ⊕) <b>bisa digeser</b> — tarik ke mana pun! Perhatikan: bayangan selalu <b>sama jauh dari pusat</b> seperti objeknya, dengan busur putaran sebesar sudut yang dipilih.</p>
+        </div>
+      </div>
+      <div class="tip">💡 <b>Tantangan:</b> tarik pusat ke (2, 2) dan titik ke (5, 2), putar +90°. Prediksi dulu! Titik berjarak 3 dari pusat, setelah berputar berlawanan jarum jam jatuhnya di… (1, 5). Coba sendiri untuk membuktikan!</div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 14 · ROTASI RUMUS ============ -->
+  <section class="slide" data-m="rotasi" data-group="Rotasi" data-title="Rotasi · Rumus Cepat">
+    <div class="shead">
+      <span class="kicker">Rotasi · Rumus Cepat</span>
+      <h2 class="title">Kartu Rumus Cepat: Rotasi ⚡</h2>
+      <p class="sub">Pusat di O(0, 0) adalah yang paling sering keluar — hafalkan dulu 3 rumus emasnya!</p>
+    </div>
+    <div class="scroll">
+      <div class="grid g3">
+        <div class="card fcard">
+          <h3>① +90° (berlawanan jarum jam)</h3>
+          <span class="fx">(x, y) ⟶ (−y, x)</span>
+          <p>Tukar posisi, lalu yang pindah ke depan diberi minus.</p>
+          <p class="ex">Contoh: P(3, 1) ⟶ <b>P′(−1, 3)</b></p>
+        </div>
+        <div class="card fcard">
+          <h3>② 180°</h3>
+          <span class="fx">(x, y) ⟶ (−x, −y)</span>
+          <p>Dua-duanya berubah tanda, posisi tidak bertukar.</p>
+          <p class="ex">Contoh: P(3, 1) ⟶ <b>P′(−3, −1)</b></p>
+        </div>
+        <div class="card fcard">
+          <h3>③ −90° / 270° (searah jarum jam)</h3>
+          <span class="fx">(x, y) ⟶ (y, −x)</span>
+          <p>Tukar posisi, lalu yang pindah ke belakang diberi minus.</p>
+          <p class="ex">Contoh: P(3, 1) ⟶ <b>P′(1, −3)</b></p>
+        </div>
+        <div class="card fcard">
+          <h3>④ 360°</h3>
+          <span class="fx">(x, y) ⟶ (x, y)</span>
+          <p>Seputaran penuh — kembali ke tempat semula, seperti jarum jam setelah 12 jam.</p>
+          <p class="ex">Contoh: P(3, 1) ⟶ <b>P′(3, 1)</b> (tidak berubah)</p>
+        </div>
+        <div class="card fcard">
+          <h3>⑤ Pusat (a, b) — Sudut 180°</h3>
+          <span class="fx">(x, y) ⟶ (2a − x, 2b − y)</span>
+          <p>Setiap koordinat "melompat dua kali" sejauh pusat.</p>
+          <p class="ex">Contoh: P(4, 3), pusat (1, 1): (2·1−4, 2·1−3) = <b>P′(−2, −1)</b></p>
+        </div>
+        <div class="card fcard">
+          <h3>⑥ Pusat (a, b) — Rumus Umum "Geser–Putar–Balik"</h3>
+          <span class="fx">+90°: (a − (y − b), b + (x − a))</span>
+          <span class="fx">−90°: (a + (y − b), b − (x − a))</span>
+          <p>Kurangi pusat dulu, putar dengan rumus pusat O, lalu tambahkan pusat kembali.</p>
+          <p class="ex">Contoh: P(5, 3), +90°, pusat (2, 2): P−C = (3, 1) ⟶ (−1, 3) ⟶ +C = <b>P′(1, 5)</b></p>
+        </div>
+      </div>
+      <div class="memo">🧠 <b>Jembatan Keledai:</b> <b>+90°: "y naik kelas ke depan, x dipasangi minus"</b> — (x, y) → (−y, x). <b>−90°: "x naik kelas ke depan, y dipasangi minus"</b> — (x, y) → (y, −x). <b>180°: dua-duanya minus.</b> Untuk pusat (a, b): <b>geser → putar → geser balik</b>.</div>
+      <div class="card mt">
+        <h3>✏️ Contoh Cepat (3 Langkah)</h3>
+        <p><b>Soal:</b> Tentukan bayangan B(2, 5) oleh rotasi R(O, −90°).</p>
+        <p>① −90° berarti searah jarum jam ⟶ rumus (y, −x). &nbsp;&nbsp; ② Substitusi: x′ = y = <b>5</b>, y′ = −x = <b>−2</b>. &nbsp;&nbsp; ③ Hasil: <b>B′(5, −2)</b> ✅</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 15 · ROTASI KUIS ============ -->
+  <section class="slide" data-m="rotasi" data-group="Rotasi" data-title="Rotasi · Kuis 5 Soal">
+    <div class="shead">
+      <span class="kicker">Rotasi · Uji Dirimu</span>
+      <h2 class="title">Kuis Rotasi — 5 Soal ✏️</h2>
+      <p class="sub">Perhatikan arah putaran (searah/berlawanan jarum jam) dan letak pusatnya!</p>
+    </div>
+    <div class="scroll">
+      <div id="quiz-rotasi"></div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 16 · DILATASI KONSEP ============ -->
+  <section class="slide" data-m="dilatasi" data-group="Dilatasi" data-title="Dilatasi · Konsep">
+    <div class="shead">
+      <span class="kicker">Materi 4 · Dilatasi</span>
+      <h2 class="title">Dilatasi: Zoom In &amp; Zoom Out 🔍</h2>
+      <p class="sub">Dilatasi memperbesar atau memperkecil bangun dengan faktor skala k terhadap sebuah pusat.</p>
+    </div>
+    <div class="scroll">
+      <div class="grid g2">
+        <div>
+          <div class="card">
+            <h3>📘 Apa itu Dilatasi?</h3>
+            <p>Dilatasi adalah transformasi yang mengubah <b>ukuran</b> bangun (memperbesar atau memperkecil) dengan <b>faktor skala k</b> terhadap <b>pusat</b> tertentu. Ditulis <b>D(pusat, k)</b>, contoh D(O, 2) artinya diperbesar 2 kali dengan pusat O.</p>
+            <p style="text-align:center"><span class="fx">P′ terletak pada garis CP, dengan CP′ = k × CP</span></p>
+            <p>Bentuk bangun <b>tidak berubah</b>, tetapi ukurannya berubah — bayangan <b>sebangun</b> (bukan kongruen) dengan objeknya.</p>
+          </div>
+          <div class="card mt">
+            <h3>📸 Contoh di Kehidupan Nyata</h3>
+            <p>📱 <b>Zoom</b> foto di ponsel, 🗺️ peta dengan <b>skala</b> 1 : 1.000.000, 🖨️ fotokopi <b>diperbesar 200%</b>, 🎬 layar proyektor yang memperbesar gambar kecil, dan 🧸 foto miniatur vs ukuran asli.</p>
+          </div>
+        </div>
+        <div>
+          <div class="card planecard">
+            <h3>🎨 Ilustrasi: Segitiga D(O, 2)</h3>
+            <div class="plane" id="il-di"></div>
+            <p class="pnote">Setiap titik menjauh 2 kali lebih jauh dari pusat O: A(2, 1) ⟶ A′(4, 2), dst. Bentuk sama, ukuran 2× lipat, luas 4× lipat.</p>
+          </div>
+          <div class="card mt">
+            <h3>⭐ Arti Angka k (Sangat Sering Keluar!)</h3>
+            <p>① <b>k &gt; 1</b>: membesar (contoh k = 3 ⟶ 3× lipat).</p>
+            <p>② <b>0 &lt; k &lt; 1</b>: mengecil (contoh k = ½ ⟶ setengah ukuran).</p>
+            <p>③ <b>k = 1</b>: tidak berubah; <b>k = −1</b>: ukuran sama tetapi terbalik (sama dengan rotasi 180°).</p>
+            <p>④ <b>k &lt; 0</b>: membesar/mengecil <b>dan terbalik arah</b> melewati pusat (putar 180°).</p>
+          </div>
+        </div>
+      </div>
+      <div class="tip">💡 <b>Fakta penting:</b> jika bangun didilatasi dengan faktor k, maka <b>panjang sisi × k</b> dan <b>luasnya × k²</b>. Contoh: k = 3 ⟶ sisi 3× lipat, luas 9× lipat! Ini sering muncul di soal cerita.</div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 17 · DILATASI LAB ============ -->
+  <section class="slide" data-m="dilatasi" data-group="Dilatasi" data-title="Dilatasi · Lab Koordinat">
+    <div class="shead">
+      <span class="kicker">Dilatasi · Eksplorasi</span>
+      <h2 class="title">Laboratorium Zoom Interaktif 🔍</h2>
+      <p class="sub">Geser pusat dan titiknya, lalu geser faktor skala k — lihat titik "melompat" sepanjang garis.</p>
+    </div>
+    <div class="scroll">
+      <div class="grid g2">
+        <div class="card planecard">
+          <h3>🕹️ Bidang Interaktif</h3>
+          <div class="plane" id="pl-di"></div>
+        </div>
+        <div class="card pctl">
+          <h3>⚙️ Panel Kendali</h3>
+          <div class="row"><label>Mode objek</label><div class="seg" id="seg-di-mode"><button data-v="titik" class="on">Titik</button><button data-v="segitiga">Segitiga</button></div></div>
+          <div class="row"><label>Faktor skala k</label><input type="range" id="sl-di-k" min="-3" max="3" step="0.5" value="2"><span class="valchip" id="vc-di-k">2</span></div>
+          <div class="rowbtns">
+            <button class="btn small" id="btn-di-acak">🎲 Acak Titik</button>
+            <button class="btn small ghost" id="btn-di-reset">↺ Reset</button>
+          </div>
+          <div class="readout" id="ro-di">…</div>
+          <p class="pnote">🧠 Amati: P′ selalu berada <b>sejajar pada garis C–P</b>. k &gt; 1 ⟶ menjauh dari pusat; 0 &lt; k &lt; 1 ⟶ mendekat; k &lt; 0 ⟶ terbalik ke sisi seberang pusat. Nilai k = 0 dilewati karena bayangannya akan menumpuk di pusat.</p>
+        </div>
+      </div>
+      <div class="tip">💡 <b>Tantangan:</b> tarik pusat ke (−2, 1) dan titik ke (4, 4), lalu set k = ½. Hitung dulu: P′ = C + ½(P − C) = (−2 + 3, 1 + 1,5) = (1, 2,5). Setel slider dan buktikan!</div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 18 · DILATASI RUMUS ============ -->
+  <section class="slide" data-m="dilatasi" data-group="Dilatasi" data-title="Dilatasi · Rumus Cepat">
+    <div class="shead">
+      <span class="kicker">Dilatasi · Rumus Cepat</span>
+      <h2 class="title">Kartu Rumus Cepat: Dilatasi ⚡</h2>
+      <p class="sub">Dua rumus utama + fakta luas. Semua soal dilatasi berasal dari sini.</p>
+    </div>
+    <div class="scroll">
+      <div class="grid g3">
+        <div class="card fcard">
+          <h3>① Pusat O(0, 0)</h3>
+          <span class="fx">D(O, k): (x, y) ⟶ (kx, ky)</span>
+          <p>Kedua koordinat langsung dikalikan k.</p>
+          <p class="ex">Contoh: A(2, −1) oleh D(O, 3) ⟶ <b>A′(6, −3)</b></p>
+        </div>
+        <div class="card fcard">
+          <h3>② Pusat Sembarang P(a, b)</h3>
+          <span class="fx">(x, y) ⟶ (a + k(x − a), b + k(y − b))</span>
+          <p>"Geser–skala–geser balik": kurangi pusat, kalikan k, tambahkan pusat.</p>
+          <p class="ex">Contoh: B(5, 4) oleh D(P(2, 1), 2) ⟶ (2+2·3, 1+2·3) = <b>B′(8, 7)</b></p>
+        </div>
+        <div class="card fcard">
+          <h3>③ Luas Bangun</h3>
+          <span class="fx">L′ = k² × L</span>
+          <p>Luas berubah sebesar <b>kuadrat</b> faktor skala.</p>
+          <p class="ex">Contoh: luas 12 cm², k = 3 ⟶ L′ = 9 × 12 = <b>108 cm²</b></p>
+        </div>
+        <div class="card fcard">
+          <h3>④ Membaca Nilai k</h3>
+          <span class="fx">k = CP′ : CP (jarak bayangan : jarak objek)</span>
+          <p>k adalah perbandingan jarak ke pusat. Dari sini bisa dicari objek atau pusat yang hilang.</p>
+          <p class="ex">Contoh: CP = 2, CP′ = 6 ⟶ k = 3</p>
+        </div>
+        <div class="card fcard">
+          <h3>⑤ Mencari Pusat Dilatasi</h3>
+          <span class="fx">pusat = perpotongan garis P–P′</span>
+          <p>Tarik garis melalui P dan P′ untuk beberapa pasang titik — pusat ada di perpotongannya.</p>
+          <p class="ex">Contoh: A(1,1)⟶A′(3,3) dan B(2,1)⟶B′(6,3) ⟶ garis bertemu di <b>O(0, 0)</b></p>
+        </div>
+        <div class="card fcard">
+          <h3>⑥ Kasus Istimewa k</h3>
+          <span class="fx">k = 1: tetap · k = −1: (−x, −y)</span>
+          <p>k = 1 ⟶ bayangan = objek. k = −1 ⟶ ukuran sama tetapi terbalik, sama dengan rotasi 180° atau refleksi terhadap O.</p>
+          <p class="ex">Contoh: D(O, −1): P(4, 2) ⟶ <b>P′(−4, −2)</b></p>
+        </div>
+      </div>
+      <div class="memo">🧠 <b>Jembatan Keledai:</b> dilatasi = <b>"jarak ke pusat dikali k"</b>. Untuk pusat sembarang, pakai pola tiga langkah: <b>geser ke pusat → kalikan k → geser balik</b>. Dan ingat: sisi × k, tetapi <b>luas × k²</b>!</div>
+      <div class="card mt">
+        <h3>✏️ Contoh Cepat (3 Langkah)</h3>
+        <p><b>Soal:</b> Tentukan bayangan A(6, 4) oleh dilatasi D(O, ½).</p>
+        <p>① k = ½ berarti setengah ukuran. &nbsp;&nbsp; ② x′ = ½ × 6 = <b>3</b>, y′ = ½ × 4 = <b>2</b>. &nbsp;&nbsp; ③ Hasil: <b>A′(3, 2)</b> ✅ — titik kini 2× lebih dekat ke pusat O.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 19 · DILATASI KUIS ============ -->
+  <section class="slide" data-m="dilatasi" data-group="Dilatasi" data-title="Dilatasi · Kuis 5 Soal">
+    <div class="shead">
+      <span class="kicker">Dilatasi · Uji Dirimu</span>
+      <h2 class="title">Kuis Dilatasi — 5 Soal ✏️</h2>
+      <p class="sub">Perhatikan pusat dilatasi dan tanda faktor skalanya. Soal terakhir soal luas — hati-hati!</p>
+    </div>
+    <div class="scroll">
+      <div id="quiz-dilatasi"></div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 20 · RANGKUMAN RUMUS ============ -->
+  <section class="slide" data-group="Rangkuman" data-title="Kartu Sakti Semua Rumus">
+    <div class="shead">
+      <span class="kicker">Rangkuman</span>
+      <h2 class="title">Kartu Sakti: Semua Rumus dalam Satu Tabel 🗂️</h2>
+      <p class="sub">Simpan slide ini — sebelum ujian, baca sekali lagi semua rumus cepatnya.</p>
+    </div>
+    <div class="scroll">
+      <div class="tablewrap">
+        <table class="quick">
+          <thead>
+            <tr><th>Transformasi</th><th>Simbol</th><th>Rumus Bayangan</th><th>Contoh: (2, 3) menjadi…</th><th>Sifat Bayangan</th></tr>
+          </thead>
+          <tbody>
+            <tr class="rowtr"><td>Translasi</td><td>T(a, b)</td><td class="fx2">(x + a, y + b)</td><td class="fx2">oleh T(4, −1) ⟶ (6, 2)</td><td>Kongruen — geser sama jauh &amp; searah</td></tr>
+            <tr class="rowre"><td>Refleksi sumbu X</td><td>M<sub>x</sub></td><td class="fx2">(x, −y)</td><td class="fx2">(2, −3)</td><td>Kongruen — terbalik, jarak ke cermin sama</td></tr>
+            <tr class="rowre"><td>Refleksi sumbu Y</td><td>M<sub>y</sub></td><td class="fx2">(−x, y)</td><td class="fx2">(−2, 3)</td><td>Kongruen — orientasi terbalik</td></tr>
+            <tr class="rowre"><td>Refleksi garis y = x</td><td>M<sub>y=x</sub></td><td class="fx2">(y, x)</td><td class="fx2">(3, 2)</td><td>Kongruen — x &amp; y bertukar</td></tr>
+            <tr class="rowre"><td>Refleksi titik O</td><td>M<sub>O</sub></td><td class="fx2">(−x, −y)</td><td class="fx2">(−2, −3)</td><td>Kongruen — sama dgn rotasi 180°</td></tr>
+            <tr class="rowro"><td>Rotasi +90° pusat O</td><td>R(O, 90°)</td><td class="fx2">(−y, x)</td><td class="fx2">(−3, 2)</td><td>Kongruen — berlawanan jarum jam</td></tr>
+            <tr class="rowro"><td>Rotasi 180° pusat O</td><td>R(O, 180°)</td><td class="fx2">(−x, −y)</td><td class="fx2">(−2, −3)</td><td>Kongruen — terbalik arah</td></tr>
+            <tr class="rowro"><td>Rotasi −90°/270° pusat O</td><td>R(O, −90°)</td><td class="fx2">(y, −x)</td><td class="fx2">(3, −2)</td><td>Kongruen — searah jarum jam</td></tr>
+            <tr class="rowdi"><td>Dilatasi pusat O</td><td>D(O, k)</td><td class="fx2">(kx, ky)</td><td class="fx2">oleh k = 2 ⟶ (4, 6)</td><td>Sebangun — sisi ×k, luas ×k²</td></tr>
+            <tr class="rowdi"><td>Dilatasi pusat P(a, b)</td><td>D(P, k)</td><td class="fx2">(a + k(x−a), b + k(y−b))</td><td class="fx2">oleh D(1, 1), k=2 ⟶ (3, 5)</td><td>Sebangun — geser, skala, geser balik</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="grid g3 mt">
+        <div class="card"><h3>1️⃣ Kenali Jenisnya</h3><p>Baca soal: digeser = translasi, dicerminkan = refleksi, diputar = rotasi, diperbesar/diperkecil = dilatasi. Cari kata kuncinya sebelum menghitung.</p></div>
+        <div class="card"><h3>2️⃣ Pilih Rumus</h3><p>Cocokkan dengan tabel: perhatikan <b>di mana</b> cermin/pusatnya, arah putaran, dan nilai k. Rumus salah pilih = jawaban pasti salah.</p></div>
+        <div class="card"><h3>3️⃣ Hitung per Koordinat</h3><p>Kerjakan x dan y secara terpisah, tulis langkahnya, jaga tanda negatif. Cek ulang hasil dengan logika posisi (kanan/kiri, atas/bawah).</p></div>
+      </div>
+      <div class="tip">💡 <b>Rumus cepat menentukan titik:</b> objek diketahui → pakai rumus bayangan. Bayangan diketahui → balik rumusnya (misal translasi: P = P′ − T; dilatasi pusat O: P = P′ : k). Selalu tulis (x, y) lalu gantikan satu per satu.</div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 21 · UJIAN AKHIR ============ -->
+  <section class="slide" data-m="ujian" data-group="Ujian" data-title="Ujian Akhir · 10 Soal">
+    <div class="shead">
+      <span class="kicker">Ujian Akhir</span>
+      <h2 class="title">Ujian Akhir: 10 Soal Transformasi 🏆</h2>
+      <p class="sub">Waktunya membuktikan semuanya! Jawab 10 soal dari keempat materi — skor dan pembahasan muncul setelah dikumpulkan.</p>
+    </div>
+    <div class="scroll">
+      <div class="card examnote">
+        <h3>📋 Tata Cara Pengerjaan</h3>
+        <ul>
+          <li>Ada <b>10 soal pilihan ganda</b> mencakup translasi, refleksi, rotasi, dilatasi, garis, komposisi, dan luas.</li>
+          <li>Pilih jawaban pada setiap soal — jawabanmu <b>belum dinilai</b> sebelum dikumpulkan, jadi tidak ada jawaban yang bocor.</li>
+          <li>Berpindah soal dengan tombol <b>◀ ▶</b> atau klik nomor soal di atas. Soal yang sudah dijawab ditandai merah.</li>
+          <li>Setelah semua terjawab, tekan <b>Kumpulkan &amp; Lihat Skor</b>. Kamu akan mendapat <b>skor</b> dan <b>pembahasan lengkap</b> setiap soal.</li>
+        </ul>
+      </div>
+      <div id="exam-root" class="mt"></div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 22 · HASIL SKOR ============ -->
+  <section class="slide" data-m="ujian" data-group="Ujian" data-title="Hasil Skor & Pembahasan">
+    <div class="shead">
+      <span class="kicker">Ujian Akhir · Hasil</span>
+      <h2 class="title">Hasil Skor &amp; Pembahasan 📊</h2>
+      <p class="sub">Skor kamu muncul di sini setelah ujian dikumpulkan, beserta pembahasan lengkap 10 soal.</p>
+    </div>
+    <div class="scroll" id="result-root">
+      <div class="card center" id="result-empty">
+        <h3>⏳ Belum Ada Hasil</h3>
+        <p>Kamu belum mengumpulkan ujian. Kerjakan dulu 10 soalnya — tenang, tidak ada nilai sebelum dikumpulkan!</p>
+        <button class="btn" id="btn-go-exam">🏁 Mulai Ujian Sekarang</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 23 · KESIMPULAN ============ -->
+  <section class="slide" data-group="Penutup" data-title="Kesimpulan">
+    <div class="shead">
+      <span class="kicker">Penutup</span>
+      <h2 class="title">Kesimpulan 🎓</h2>
+      <p class="sub">Empat transformasi, satu pola besar: setiap perubahan punya aturan — dan setiap aturan punya rumus.</p>
+    </div>
+    <div class="scroll">
+      <div class="grid g2">
+        <div class="card" style="border-top:4px solid var(--c-tr)">
+          <h3>➜ Translasi T(a, b)</h3>
+          <p>Pergeseran lurus semua titik sejauh dan searah vektor. Rumus: <b>P′(x + a, y + b)</b>. Bayangan <b>kongruen</b> — bentuk dan ukuran tetap.</p>
+        </div>
+        <div class="card" style="border-top:4px solid var(--c-re)">
+          <h3>🪞 Refleksi (cermin)</h3>
+          <p>Pencerminan terhadap sumbu/garis: sumbu X → (x, −y); sumbu Y → (−x, y); y = x → (y, x); y = −x → (−y, −x). Bayangan <b>kongruen</b> tetapi <b>orientasi terbalik</b>.</p>
+        </div>
+        <div class="card" style="border-top:4px solid var(--c-ro)">
+          <h3>🔄 Rotasi R(pusat, sudut)</h3>
+          <p>Perputaran di sekitar pusat. Pusat O: +90° → (−y, x); 180° → (−x, −y); −90° → (y, −x). Arah berlawanan jarum jam = positif. Bayangan <b>kongruen</b>.</p>
+        </div>
+        <div class="card" style="border-top:4px solid var(--c-di)">
+          <h3>🔍 Dilatasi D(pusat, k)</h3>
+          <p>Perubahan ukuran dengan faktor k. Pusat O: <b>(kx, ky)</b>; pusat (a, b): geser–skala–geser balik. Bayangan <b>sebangun</b> — sisi ×k dan <b>luas ×k²</b>.</p>
+        </div>
+      </div>
+      <div class="biginsight">🌟 <b>Inti terpenting:</b> Translasi, refleksi, dan rotasi hanya <b>memindahkan</b> bangun, sehingga bayangannya <b>KONGRUEN</b> dengan aslinya (bentuk &amp; ukuran sama persis). Dilatasi <b>mengubah ukuran</b>, sehingga bayangannya <b>SEBANGUN</b> (bentuk sama, ukuran boleh berbeda). Inilah kunci menjawab soal konsep!</div>
+      <div class="card mt">
+        <h3>🔭 Setelah Ini Kamu Bisa…</h3>
+        <p>① <b>Komposisi transformasi</b> — dua transformasi berurutan (contoh: refleksi lalu translasi), seperti yang kamu coba di soal ujian nomor 8.</p>
+        <p>② <b>Transformasi bertingkat</b> pada bangun datar yang lebih kompleks, dan menentukan <b>transformasi tunggal</b> yang setara dengan dua transformasi.</p>
+        <p>③ Di SMA: menulis transformasi dengan <b>matriks</b> — semua rumus cepat hari ini akan berubah bentuk menjadi matriks 2×2!</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 24 · REFLEKSI DIRI ============ -->
+  <section class="slide" data-group="Penutup" data-title="Refleksi Diri">
+    <div class="shead">
+      <span class="kicker">Penutup · Refleksi Diri</span>
+      <h2 class="title">Refleksikan Belajarmu 🪞💭</h2>
+      <p class="sub">Tandai seberapa yakin kamu menguasai setiap materi — jujur saja, ini untuk dirimu sendiri!</p>
+    </div>
+    <div class="scroll">
+      <div class="grid g2">
+        <div class="card">
+          <h3>⭐ Nilai Pemahamanmu (1–5 bintang)</h3>
+          <div id="star-box"></div>
+          <p class="pnote mt" id="star-msg">Klik bintang untuk menilai tiap materi. 5 bintang = "aku bisa mengajari temanku!"</p>
+        </div>
+        <div class="card">
+          <h3>✅ Cek Kemampuan</h3>
+          <label class="chk"><input type="checkbox" class="ability"> Saya bisa menjelaskan perbedaan objek, bayangan, dan pemetaan.</label>
+          <label class="chk"><input type="checkbox" class="ability"> Saya bisa menentukan bayangan titik oleh <b>translasi</b> dengan rumus cepat.</label>
+          <label class="chk"><input type="checkbox" class="ability"> Saya bisa memilih rumus refleksi yang tepat sesuai cerminnya.</label>
+          <label class="chk"><input type="checkbox" class="ability"> Saya bisa membedakan arah rotasi (+90° vs −90°) dan pusatnya.</label>
+          <label class="chk"><input type="checkbox" class="ability"> Saya paham arti faktor skala k dan bisa menghitung luas setelah dilatasi.</label>
+          <p class="pnote mt" id="chk-msg">Belum ada yang dicentang — coba centang kemampuan yang sudah kamu kuasai!</p>
+        </div>
+      </div>
+      <div class="card mt">
+        <h3>💬 Catatan untuk Guru / untuk Dirimu</h3>
+        <p class="muted" style="margin-bottom:10px">Tulis materi yang masih membingungkan, atau bagian yang paling kamu sukai:</p>
+        <textarea class="refleksi" id="refl-note" placeholder="Contoh: aku masih sering terbalik antara rumus rotasi +90° dan −90°, tapi lab koordinat membantuku memahaminya…"></textarea>
+      </div>
+      <div class="memo">🌱 <b>Belajar itu proses:</b> tidak apa-apa jika ada bintang yang masih 2 atau 3. Buka kembali slide "Rumus Cepat" dan "Laboratorium" materi itu, mainkan lagi eksperimennya, lalu kerjakan ulang kuisnya. Perulangan + eksplorasi = menguasai!</div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 25 · THANK YOU ============ -->
+  <section class="slide cover" data-group="Penutup" data-title="Thank You!" id="slide-thanks">
+    <svg class="deco" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <circle class="sh" cx="150" cy="140" r="30" fill="none" stroke="#fff" stroke-width="3"/>
+      <rect class="sh s3" x="1000" y="110" width="80" height="80" rx="14" fill="none" stroke="#fff" stroke-width="3" transform="rotate(-10 1040 150)"/>
+      <polygon class="sh s2" points="180,580 235,505 290,580" fill="rgba(255,255,255,.14)"/>
+      <circle class="sh s5" cx="1010" cy="560" r="40" fill="rgba(255,255,255,.14)"/>
+      <line class="sh s4" x1="600" y1="30" x2="650" y2="80" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+    </svg>
+    <canvas class="confetti" id="confetti"></canvas>
+    <div class="cover-inner">
+      <span class="cover-badge">🎉 Sesi Selesai</span>
+      <h1>Thank You<br>for Today!</h1>
+      <p class="tagline">Terima kasih sudah belajar dengan semangat! Hari ini kamu telah menaklukkan <b>4 transformasi</b>, menjelajahi <b>4 laboratorium koordinat</b>, dan menyelesaikan <b>30 soal</b>. Kamu resmi jadi Penjelajah Transformasi Geometri! 🧭✨</p>
+      <div class="chips">
+        <span class="chip">➜ Translasi ✔</span>
+        <span class="chip">🪞 Refleksi ✔</span>
+        <span class="chip">🔄 Rotasi ✔</span>
+        <span class="chip">🔍 Dilatasi ✔</span>
+      </div>
+      <div class="cover-stats" id="thanks-score">Kerjakan ujian akhir untuk melihat skormu di sini.</div>
+      <div class="rowbtns" style="justify-content:center">
+        <button class="btn" id="btn-restart">🔁 Mulai Lagi dari Awal</button>
+        <button class="btn ghost" id="btn-go-exam2">🏁 Lihat Ujian &amp; Skor</button>
+      </div>
+      <p class="cover-hint">Slide Interaktif Matematika Kelas 9 SMP · Bab Transformasi Geometri · Sampai jumpa di petualangan berikutnya! 👋</p>
+    </div>
+  </section>
+
+  </main>
+
+  <!-- ============ NAVBAR ============ -->
+  <footer id="navbar">
+    <button class="navbtn ghosty" id="btn-menu" title="Daftar slide" aria-label="Buka daftar slide">☰</button>
+    <button class="navbtn" id="btn-prev" title="Slide sebelumnya" aria-label="Slide sebelumnya">◀</button>
+    <span id="counter">1 / 25</span>
+    <button class="navbtn" id="btn-next" title="Slide berikutnya" aria-label="Slide berikutnya">▶</button>
+    <span class="spacer"></span>
+    <button class="navbtn ghosty" id="btn-full" title="Layar penuh" aria-label="Layar penuh">⛶</button>
+  </footer>
+
+  <!-- ============ OVERVIEW MENU ============ -->
+  <div id="overlay" role="dialog" aria-label="Daftar slide">
+    <div class="menucard">
+      <button class="menuclose" id="btn-menu-close" aria-label="Tutup">✕</button>
+      <h3>📚 Daftar Slide</h3>
+      <div id="menu-groups"></div>
+    </div>
+  </div>
+
+  <!-- ============ DATA SOAL (JSON) ============ -->
+  <script type="application/json" id="data-soal">
+{
+  "materi": {
+    "translasi": {"qs": [
+      {"lv": "Pemahaman", "q": "Bayangan titik P(3, −2) oleh translasi T = (5, 4) adalah…",
+       "opts": ["(8, 2)", "(2, 6)", "(−2, −6)", "(8, −2)"], "c": 0,
+       "pemb": "Gunakan rumus P′(x + a, y + b) dengan a = 5 dan b = 4. x′ = 3 + 5 = 8 dan y′ = −2 + 4 = 2. Jadi P′(8, 2). Ingat: tanda negatif pada koordinat objek ikut dihitung saat penjumlahan.",
+       "check": {"k": "trans", "p": [3, -2], "t": [5, 4]}},
+      {"lv": "Aplikasi", "q": "Titik A(−1, 5) ditranslasikan sehingga bayangannya A′(6, 5). Vektor translasinya adalah…",
+       "opts": ["(0, 7)", "(7, 0)", "(−7, 0)", "(6, 5)"], "c": 1,
+       "pemb": "Vektor translasi = selisih bayangan dengan objek: T = A′ − A = (6 − (−1), 5 − 5) = (7, 0). Artinya titik hanya digeser 7 satuan ke kanan; koordinat y tidak berubah sama sekali.",
+       "check": {"k": "trans-vektor", "p": [-1, 5], "q": [6, 5]}},
+      {"lv": "Aplikasi", "q": "Titik B(2, 7) digeser 4 satuan ke kiri dan 3 satuan ke bawah. Koordinat bayangannya adalah…",
+       "opts": ["(6, 4)", "(−2, 10)", "(−2, 4)", "(6, 10)"], "c": 2,
+       "pemb": "Geser kiri 4 berarti a = −4; geser bawah 3 berarti b = −3, jadi T = (−4, −3). x′ = 2 + (−4) = −2 dan y′ = 7 + (−3) = 4. Jadi B′(−2, 4). Kesalahan umum: lupa mengubah 'kiri/bawah' menjadi tanda negatif!",
+       "check": {"k": "trans", "p": [2, 7], "t": [-4, -3]}},
+      {"lv": "Penalaran", "q": "Bayangan titik A oleh translasi T = (−3, 2) adalah A′(0, 1). Koordinat titik A semula adalah…",
+       "opts": ["(−3, 1)", "(3, 3)", "(−3, −1)", "(3, −1)"], "c": 3,
+       "pemb": "Jika P′ = P + T, maka kebalikannya P = P′ − T. Jadi A = (0 − (−3), 1 − 2) = (3, −1). Cek: (3, −1) + (−3, 2) = (0, 1) = A′. Cocok! ✅",
+       "check": {"k": "trans-balik", "q": [0, 1], "t": [-3, 2]}},
+      {"lv": "Penalaran", "q": "Bayangan garis y = 2x + 1 oleh translasi T = (2, −3) adalah…",
+       "opts": ["y = 2x + 6", "y = 2x − 6", "y = 2x − 3", "y = 2x + 1"], "c": 1,
+       "pemb": "Pada bayangan garis, substitusikan x ⟶ (x − a) dan y ⟶ (y − b), yaitu x ⟶ (x − 2) dan y ⟶ (y + 3): y + 3 = 2(x − 2) + 1 ⟶ y = 2x − 4 + 1 − 3 = 2x − 6. Gradien tidak berubah oleh translasi, hanya konstantanya bergeser.",
+       "check": {"k": "line-trans", "m": 2, "c0": 1, "t": [2, -3]}}
+    ]},
+    "refleksi": {"qs": [
+      {"lv": "Pemahaman", "q": "Bayangan titik P(4, −3) oleh refleksi terhadap sumbu X adalah…",
+       "opts": ["(4, −3)", "(−4, 3)", "(4, 3)", "(−4, −3)"], "c": 2,
+       "pemb": "Cermin sumbu X: rumusnya (x, y) ⟶ (x, −y). Hanya y yang berubah tanda: P′(4, −(−3)) = P′(4, 3). Bayangan berpindah dari bawah sumbu ke atas sumbu, sama jauh dari cerminnya.",
+       "check": {"k": "rx", "p": [4, -3]}},
+      {"lv": "Pemahaman", "q": "Bayangan titik Q(−2, 6) oleh refleksi terhadap sumbu Y adalah…",
+       "opts": ["(2, 6)", "(−2, −6)", "(2, −6)", "(6, −2)"], "c": 0,
+       "pemb": "Cermin sumbu Y: rumusnya (x, y) ⟶ (−x, y). Hanya x yang berubah tanda: Q′(−(−2), 6) = Q′(2, 6). Perhatikan: tanda minus di depan −2 membuat hasilnya positif!",
+       "check": {"k": "ry", "p": [-2, 6]}},
+      {"lv": "Aplikasi", "q": "Bayangan titik R(5, 7) oleh refleksi terhadap garis y = x adalah…",
+       "opts": ["(−5, −7)", "(7, 5)", "(5, 7)", "(−7, −5)"], "c": 1,
+       "pemb": "Cermin y = x: rumusnya (x, y) ⟶ (y, x) — x dan y silang bertukar tempat tanpa perubahan tanda. R′(7, 5). Bisa dicek: jarak R ke garis y = x sama dengan jarak R′ ke garis y = x.",
+       "check": {"k": "ryx", "p": [5, 7]}},
+      {"lv": "Aplikasi", "q": "Bayangan titik S(−3, −4) oleh refleksi terhadap titik asal O(0, 0) adalah…",
+       "opts": ["(3, −4)", "(−3, 4)", "(4, 3)", "(3, 4)"], "c": 3,
+       "pemb": "Refleksi terhadap titik O: rumusnya (x, y) ⟶ (−x, −y) — keduanya berubah tanda, titik 'melompat' melewati pusat ke sisi seberang. S′(−(−3), −(−4)) = S′(3, 4). Hasil ini sama dengan rotasi 180°.",
+       "check": {"k": "ro", "p": [-3, -4]}},
+      {"lv": "Penalaran", "q": "Bayangan titik T(6, 2) oleh refleksi terhadap garis x = 3 adalah…",
+       "opts": ["(0, 2)", "(−3, 2)", "(6, 2)", "(0, −2)"], "c": 0,
+       "pemb": "Cermin garis vertikal x = h: rumusnya (x, y) ⟶ (2h − x, y). Dengan h = 3: x′ = 2·3 − 6 = 0 dan y tidak berubah. Jadi T′(0, 2). Cara pikir: T berjarak 3 di kanan cermin (6 − 3 = 3), bayangannya harus 3 di kiri cermin (3 − 3 = 0).",
+       "check": {"k": "rxh", "h": 3, "p": [6, 2]}}
+    ]},
+    "rotasi": {"qs": [
+      {"lv": "Pemahaman", "q": "Titik A(2, 5) dirotasi sejauh 90° searah jarum jam dengan pusat O(0, 0). Bayangannya adalah…",
+       "opts": ["(−5, 2)", "(5, −2)", "(−2, −5)", "(2, 5)"], "c": 1,
+       "pemb": "Searah jarum jam = sudut negatif, jadi ini R(O, −90°) dengan rumus (x, y) ⟶ (y, −x). A′(5, −2). Visualkan: (2, 5) ada di kuadran I, diputar searah jarum jam akan turun ke kuadran IV — cocok dengan (5, −2).",
+       "check": {"k": "rot", "deg": -90, "p": [2, 5]}},
+      {"lv": "Pemahaman", "q": "Titik B(−3, 4) dirotasi sejauh 90° berlawanan arah jarum jam dengan pusat O(0, 0). Bayangannya adalah…",
+       "opts": ["(4, 3)", "(−4, 3)", "(−4, −3)", "(3, −4)"], "c": 2,
+       "pemb": "Berlawanan jarum jam = sudut positif, R(O, 90°) dengan rumus (x, y) ⟶ (−y, x). B′(−4, −3). Titik asal di kuadran II 'naik' ke kuadran III setelah berputar 90° berlawanan jarum jam. ✅",
+       "check": {"k": "rot", "deg": 90, "p": [-3, 4]}},
+      {"lv": "Aplikasi", "q": "Titik C(6, −1) dirotasi sejauh 180° dengan pusat O(0, 0). Bayangannya adalah…",
+       "opts": ["(6, 1)", "(−1, 6)", "(−6, −1)", "(−6, 1)"], "c": 3,
+       "pemb": "Rotasi 180°: rumusnya (x, y) ⟶ (−x, −y) — dua-duanya berubah tanda, tidak bertukar. C′(−6, 1). Arah berputar (searah atau berlawanan) tidak berpengaruh untuk 180°, hasilnya sama.",
+       "check": {"k": "rot", "deg": 180, "p": [6, -1]}},
+      {"lv": "Aplikasi", "q": "Titik D(1, 8) dirotasi sejauh 270° berlawanan arah jarum jam dengan pusat O(0, 0). Bayangannya adalah…",
+       "opts": ["(−8, 1)", "(8, −1)", "(−1, −8)", "(8, 1)"], "c": 1,
+       "pemb": "270° berlawanan jarum jam = 90° searah jarum jam (karena 270° = 360° − 90°). Gunakan rumus −90°: (x, y) ⟶ (y, −x). D′(8, −1). Trik cepat: sudut lebih dari 180° bisa 'dipangkas' dengan 360° dulu!",
+       "check": {"k": "rot", "deg": 270, "p": [1, 8]}},
+      {"lv": "Penalaran", "q": "Titik E(5, 3) dirotasi sejauh 90° berlawanan arah jarum jam dengan pusat P(2, 2). Bayangannya adalah…",
+       "opts": ["(5, 1)", "(3, −1)", "(1, 5)", "(−1, 3)"], "c": 2,
+       "pemb": "Untuk pusat bukan O, pakai 3 langkah 'geser–putar–geser balik'. ① Geser: E − P = (5−2, 3−2) = (3, 1). ② Putar +90° pusat O: (3, 1) ⟶ (−1, 3). ③ Geser balik: (−1 + 2, 3 + 2) = (1, 5). Jadi E′(1, 5).",
+       "check": {"k": "rotc", "deg": 90, "c": [2, 2], "p": [5, 3]}}
+    ]},
+    "dilatasi": {"qs": [
+      {"lv": "Pemahaman", "q": "Bayangan titik A(6, 4) oleh dilatasi D(O, 3) adalah…",
+       "opts": ["(18, 12)", "(9, 7)", "(3, 4)", "(18, 4)"], "c": 0,
+       "pemb": "Pusat O dengan faktor k = 3: rumus (x, y) ⟶ (kx, ky). A′(3×6, 3×4) = A′(18, 12). Titik menjauh 3× lebih jauh dari pusat O.",
+       "check": {"k": "dil", "kf": 3, "p": [6, 4]}},
+      {"lv": "Aplikasi", "q": "Bayangan titik B(−2, 5) oleh dilatasi D(O, ½) adalah…",
+       "opts": ["(−4, 10)", "(−1, 5/2)", "(1, −5/2)", "(−2, 5/2)"], "c": 1,
+       "pemb": "k = ½ berarti setengah ukuran: (x, y) ⟶ (½x, ½y). x′ = ½ × (−2) = −1 dan y′ = ½ × 5 = 5/2. Jadi B′(−1, 5/2). Titik mendekat ke pusat karena 0 < k < 1.",
+       "check": {"k": "dil", "kf": 0.5, "p": [-2, 5]}},
+      {"lv": "Aplikasi", "q": "Bayangan titik C(4, 10) oleh dilatasi D(O, −2) adalah…",
+       "opts": ["(8, 20)", "(−8, −20)", "(−8, 20)", "(8, −20)"], "c": 1,
+       "pemb": "k negatif berarti bayangan terbalik ke sisi seberang pusat (setara rotasi 180°) dengan ukuran 2×. C′(−2×4, −2×10) = C′(−8, −20). Ingat: tanda k ikut dikalikan ke kedua koordinat.",
+       "check": {"k": "dil", "kf": -2, "p": [4, 10]}},
+      {"lv": "Penalaran", "q": "Titik D(7, 3) didilatasi dengan pusat P(3, 1) dan faktor skala 2. Bayangannya adalah…",
+       "opts": ["(14, 6)", "(10, 4)", "(17, 7)", "(11, 5)"], "c": 3,
+       "pemb": "3 langkah 'geser–skala–geser balik': ① D − P = (7−3, 3−1) = (4, 2). ② Kalikan k = 2: (8, 4). ③ Tambah pusat: (8+3, 4+1) = (11, 5). Jadi D′(11, 5). Rumus langsungnya: (a + k(x−a), b + k(y−b)).",
+       "check": {"k": "dilc", "kf": 2, "c": [3, 1], "p": [7, 3]}},
+      {"lv": "Penalaran", "q": "Segitiga memiliki luas 12 cm². Jika segitiga didilatasi dengan faktor skala 3, luas bayangannya adalah…",
+       "opts": ["36 cm²", "24 cm²", "108 cm²", "324 cm²"], "c": 2,
+       "pemb": "Luas berubah sebesar k² (kuadrat faktor skala), bukan k! L′ = k² × L = 3² × 12 = 9 × 12 = 108 cm². Kesalahan umum: menjawab 36 cm² (12 × 3) — itu berlaku untuk panjang sisi, bukan luas.",
+       "check": {"k": "area", "L": 12, "kf": 3}}
+    ]}
+  },
+  "ujian": [
+      {"lv": "Pemahaman", "q": "Bayangan titik A(−5, 2) oleh translasi T = (3, −4) adalah…",
+       "opts": ["(−2, −2)", "(−8, 6)", "(−2, 6)", "(−8, −2)"], "c": 0,
+       "pemb": "Rumus translasi P′(x + a, y + b): x′ = −5 + 3 = −2 dan y′ = 2 + (−4) = −2. Jadi A′(−2, −2).",
+       "check": {"k": "trans", "p": [-5, 2], "t": [3, -4]}},
+      {"lv": "Pemahaman", "q": "Bayangan titik B(−7, −1) oleh refleksi terhadap sumbu Y adalah…",
+       "opts": ["(−7, 1)", "(7, −1)", "(7, 1)", "(−7, −1)"], "c": 1,
+       "pemb": "Sumbu Y: (x, y) ⟶ (−x, y). B′(−(−7), −1) = B′(7, −1). Hanya x yang berubah tanda.",
+       "check": {"k": "ry", "p": [-7, -1]}},
+      {"lv": "Pemahaman", "q": "Bayangan titik C(4, −6) oleh refleksi terhadap garis y = x adalah…",
+       "opts": ["(−4, 6)", "(4, 6)", "(−6, 4)", "(6, −4)"], "c": 2,
+       "pemb": "Cermin y = x: (x, y) ⟶ (y, x) — silang tukar. C′(−6, 4). Tidak ada perubahan tanda, hanya bertukar posisi.",
+       "check": {"k": "ryx", "p": [4, -6]}},
+      {"lv": "Aplikasi", "q": "Titik D(3, 7) dirotasi sejauh 180° dengan pusat O(0, 0). Bayangannya adalah…",
+       "opts": ["(7, 3)", "(−3, −7)", "(−7, −3)", "(3, −7)"], "c": 1,
+       "pemb": "Rotasi 180° pusat O: (x, y) ⟶ (−x, −y). D′(−3, −7). Kedua koordinat berubah tanda, posisi tidak bertukar.",
+       "check": {"k": "rot", "deg": 180, "p": [3, 7]}},
+      {"lv": "Aplikasi", "q": "Titik E(−2, 9) dirotasi sejauh 90° berlawanan arah jarum jam dengan pusat O(0, 0). Bayangannya adalah…",
+       "opts": ["(9, 2)", "(−9, 2)", "(2, −9)", "(−9, −2)"], "c": 3,
+       "pemb": "Rotasi +90° (berlawanan jarum jam): (x, y) ⟶ (−y, x). E′(−9, −2). Titik dari kuadran II berputar 90° berlawanan jarum jam jatuh ke kuadran III. ✅",
+       "check": {"k": "rot", "deg": 90, "p": [-2, 9]}},
+      {"lv": "Aplikasi", "q": "Bayangan titik F(5, −4) oleh dilatasi D(O, 4) adalah…",
+       "opts": ["(20, −16)", "(9, 0)", "(20, 16)", "(1, −8)"], "c": 0,
+       "pemb": "Dilatasi pusat O: (x, y) ⟶ (kx, ky) dengan k = 4. F′(20, −16). Tanda negatif pada y tetap ikut terkalikan, hasilnya tetap negatif.",
+       "check": {"k": "dil", "kf": 4, "p": [5, -4]}},
+      {"lv": "Penalaran", "q": "Titik G(2, 3) didilatasi dengan pusat P(5, 7) dan faktor skala 3. Bayangannya adalah…",
+       "opts": ["(6, 9)", "(−4, −5)", "(−1, 2)", "(11, 16)"], "c": 1,
+       "pemb": "① G − P = (2−5, 3−7) = (−3, −4). ② Kalikan k = 3: (−9, −12). ③ Tambah pusat: (−9+5, −12+7) = (−4, −5). Jadi G′(−4, −5). Karena k > 1, bayangan menjauh dari pusat — lewat sisi yang sama dengan objek.",
+       "check": {"k": "dilc", "kf": 3, "c": [5, 7], "p": [2, 3]}},
+      {"lv": "Penalaran", "q": "Titik P(1, 2) direfleksikan terhadap sumbu X, lalu hasilnya ditranslasikan oleh T = (4, 6). Koordinat akhirnya adalah…",
+       "opts": ["(5, −4)", "(−3, 4)", "(5, 4)", "(−3, −4)"], "c": 2,
+       "pemb": "Kerjakan berurutan! ① Refleksi sumbu X: (1, 2) ⟶ (1, −2). ② Translasi T(4, 6): (1 + 4, −2 + 6) = (5, 4). Jadi koordinat akhir (5, 4). Jangan tertukar urutan — refleksi dulu, baru translasi.",
+       "check": {"k": "comp", "p": [1, 2], "steps": [{"refl": "X"}, {"trans": [4, 6]}]}},
+      {"lv": "Penalaran", "q": "Bayangan garis y = 3x − 2 oleh refleksi terhadap sumbu Y adalah…",
+       "opts": ["y = 3x + 2", "y = −3x − 2", "y = 3x − 2", "y = −3x + 2"], "c": 1,
+       "pemb": "Refleksi sumbu Y: substitusikan x ⟶ (−x): y = 3(−x) − 2 ⟶ y = −3x − 2. Gradien berubah tanda (kemiringan garis terbalik), konstanta tidak berubah. Garis bayangan 'cermin' garis asal terhadap sumbu Y.",
+       "check": {"k": "line-refl-y", "m": 3, "c0": -2}},
+      {"lv": "Penalaran", "q": "Segitiga berluas 20 cm² dirotasi 90°, lalu hasilnya didilatasi D(O, ½). Luas akhir segitiga bayangan adalah…",
+       "opts": ["10 cm²", "20 cm²", "5 cm²", "40 cm²"], "c": 2,
+       "pemb": "Rotasi tidak mengubah luas (hanya memutar posisi) ⟶ tetap 20 cm². Dilatasi k = ½ mengubah luas sebesar k² = ¼ ⟶ L akhir = ¼ × 20 = 5 cm². Ingat: ukuran ×k, luas ×k², dan rotasi/refleksi/translasi tidak mengubah luas sama sekali.",
+       "check": {"k": "area-comp", "L": 20, "kf": 0.5}}
+  ]
+}
+  </script>
+
+  <!-- ============ JAVASCRIPT ============ -->
+  <script>
+'use strict';
+/* ---------- helper dasar ---------- */
+const $=(s,el=document)=>el.querySelector(s);
+const $$=(s,el=document)=>Array.from(el.querySelectorAll(s));
+const DATA=JSON.parse($('#data-soal').textContent);
+const MINUS='\u2212'; // −
+const C={tr:'#2563EB',re:'#7C3AED',ro:'#EA580C',di:'#059669',ink:'#334155',muted:'#8B98AD',ok:'#16A34A',bad:'#DC2626',gold:'#F59E0B'};
+const LETTERS=['A','B','C','D'];
+
+function fmtNum(n){
+  if(Number.isInteger(n)) return String(n).replace('-',MINUS);
+  const num=Math.round(n*2);
+  if(Math.abs(num/2-n)<1e-9 && num%2!==0) return (num<0?MINUS:'')+Math.abs(num)+'/2';
+  return String(n).replace('-',MINUS);
+}
+function coord(x,y){return '('+fmtNum(x)+', '+fmtNum(y)+')';}
+function term(v,k){return fmtNum(v)+' '+(k<0?MINUS:'+')+' '+fmtNum(Math.abs(k));}
+
+/* ---------- matematika transformasi ---------- */
+function trans(p,t){return [p[0]+t[0],p[1]+t[1]];}
+function rot(p,deg){
+  const r=deg*Math.PI/180,c=Math.cos(r),s=Math.sin(r),x=p[0],y=p[1];
+  return [Math.round(x*c-y*s),Math.round(x*s+y*c)];
+}
+function rotC(p,c,deg){const d=[p[0]-c[0],p[1]-c[1]],r=rot(d,deg);return [r[0]+c[0],r[1]+c[1]];}
+function dil(p,c,k){return [c[0]+k*(p[0]-c[0]),c[1]+k*(p[1]-c[1])];}
+function reflect(p,kind){
+  switch(kind){
+    case 'X':return [p[0],-p[1]];
+    case 'Y':return [-p[0],p[1]];
+    case 'O':return [-p[0],-p[1]];
+    case 'yx':return [p[1],p[0]];
+    case 'y-x':return [-p[1],-p[0]];
+  }
+}
+function quadrant(x,y){
+  if(x===0||y===0)return 'terletak di sumbu koordinat';
+  if(x>0&&y>0)return 'Kuadran I';
+  if(x<0&&y>0)return 'Kuadran II';
+  if(x<0&&y<0)return 'Kuadran III';
+  return 'Kuadran IV';
+}
+
+/* ---------- navigasi slide ---------- */
+const slides=$$('.slide');
+const N=slides.length;
+let cur=0;
+const hooks={};       /* diisi belakangan: {21:..., 24:...} */
+function go(i){
+  i=Math.max(0,Math.min(N-1,i));
+  slides.forEach((s,idx)=>s.classList.toggle('active',idx===i));
+  cur=i;
+  $('#progress i').style.width=(((i+1)/N)*100)+'%';
+  $('#counter').textContent=(i+1)+' / '+N;
+  $('#btn-prev').disabled=(i===0);
+  $('#btn-next').disabled=(i===N-1);
+  const sc=$('.scroll',slides[i]);
+  if(sc)sc.scrollTop=0;
+  closeMenu();
+  if(hooks[i])hooks[i]();
+}
+function nextSlide(){go(cur+1);}
+function prevSlide(){go(cur-1);}
+
+/* ---------- menu daftar slide ---------- */
+let overlayOpen=false;
+function buildMenu(){
+  const groups={};
+  slides.forEach((s,i)=>{
+    const g=s.dataset.group||'Lainnya';
+    (groups[g]=groups[g]||[]).push({i:i,t:s.dataset.title||('Slide '+(i+1))});
+  });
+  const box=$('#menu-groups');
+  box.innerHTML=Object.keys(groups).map(g=>
+    '<div class="mgroup"><h4>'+g+'</h4><div class="mlinks">'+
+    groups[g].map(o=>'<button class="mlink" data-i="'+o.i+'">'+(o.i+1)+'. '+o.t+'</button>').join('')+
+    '</div></div>').join('');
+  $$('.mlink',box).forEach(b=>b.onclick=()=>go(+b.dataset.i));
+}
+function openMenu(){overlayOpen=true;$('#overlay').classList.add('open');}
+function closeMenu(){overlayOpen=false;$('#overlay').classList.remove('open');}
+
+/* ---------- keyboard & fullscreen ---------- */
+document.addEventListener('keydown',e=>{
+  if(e.target.matches('input,textarea,select'))return;
+  if(overlayOpen){if(e.key==='Escape')closeMenu();return;}
+  if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();nextSlide();}
+  else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();prevSlide();}
+  else if(e.key==='Home')go(0);
+  else if(e.key==='End')go(N-1);
+});
+function toggleFull(){
+  if(document.fullscreenElement){document.exitFullscreen();}
+  else if(document.documentElement.requestFullscreen){document.documentElement.requestFullscreen().catch(()=>{});}
+}
+
+/* ---------- confetti ---------- */
+function burstConfetti(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const cv=$('#confetti');
+  if(!cv||!cv.clientWidth)return;
+  const ctx=cv.getContext('2d');
+  const W=cv.clientWidth,H=cv.clientHeight,dpr=window.devicePixelRatio||1;
+  cv.width=W*dpr;cv.height=H*dpr;ctx.scale(dpr,dpr);
+  const colors=['#FFD166','#EF476F','#06D6A0','#118AB2','#F78C6B','#FFFFFF'];
+  const P=[];
+  for(let i=0;i<150;i++){
+    P.push({x:Math.random()*W,y:-20-Math.random()*H*0.5,vx:(Math.random()-0.5)*1.8,vy:2+Math.random()*3.2,
+      s:5+Math.random()*7,r:Math.random()*Math.PI*2,vr:(Math.random()-0.5)*0.22,c:colors[i%colors.length]});
+  }
+  const t0=performance.now();
+  function frame(t){
+    const el=(t-t0)/1000;
+    ctx.clearRect(0,0,W,H);
+    P.forEach(p=>{
+      p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;
+      ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.r);
+      ctx.fillStyle=p.c;ctx.fillRect(-p.s/2,-p.s/2,p.s,p.s*0.62);
+      ctx.restore();
+    });
+    if(el<3.4)requestAnimationFrame(frame);
+    else ctx.clearRect(0,0,W,H);
+  }
+  requestAnimationFrame(frame);
+}
+
+/* ---------- mesin bidang koordinat SVG ---------- */
+function createPlane(container,opts){
+  opts=opts||{};
+  const maxU=opts.maxU||9;
+  const M=maxU+0.6;
+  const NS='http://www.w3.org/2000/svg';
+  const svg=document.createElementNS(NS,'svg');
+  svg.setAttribute('viewBox',(-M)+' '+(-M)+' '+(2*M)+' '+(2*M));
+  svg.setAttribute('role','img');
+  container.classList.add('plane');
+  container.appendChild(svg);
+  function el(t,at){
+    const e=document.createElementNS(NS,t);
+    for(const k in at)e.setAttribute(k,at[k]);
+    return e;
+  }
+  const defs=el('defs',{});
+  const markers={};
+  function marker(color){
+    if(markers[color])return markers[color];
+    const id='ar'+Math.random().toString(36).slice(2,8);
+    const m=el('marker',{id:id,viewBox:'0 0 10 10',refX:'8.5',refY:'5',markerWidth:'5',markerHeight:'5',orient:'auto-start-reverse'});
+    m.appendChild(el('path',{d:'M0,0 L10,5 L0,10 z',fill:color}));
+    defs.appendChild(m);
+    markers[color]='#'+id;
+    return markers[color];
+  }
+  svg.appendChild(defs);
+  const gGrid=el('g',{});svg.appendChild(gGrid);
+  const gDraw=el('g',{});svg.appendChild(gDraw);
+  const gHot=el('g',{});svg.appendChild(gHot);
+  /* kisi + sumbu */
+  for(let i=-maxU;i<=maxU;i++){
+    gGrid.appendChild(el('line',{x1:i,y1:-maxU,x2:i,y2:maxU,class:'pgrid'}));
+    gGrid.appendChild(el('line',{x1:-maxU,y1:i,x2:maxU,y2:i,class:'pgrid'}));
+  }
+  gGrid.appendChild(el('line',{x1:-maxU,y1:0,x2:maxU,y2:0,class:'paxis'}));
+  gGrid.appendChild(el('line',{x1:0,y1:-maxU,x2:0,y2:maxU,class:'paxis'}));
+  gGrid.appendChild(el('path',{d:'M'+maxU+',0 l-0.5,-0.28 v0.56 z',fill:'#334155'}));
+  gGrid.appendChild(el('path',{d:'M0,'+(-maxU)+' l-0.28,0.5 h0.56 z',fill:'#334155'}));
+  function txt(x,y,s,at){
+    const t=el('text',Object.assign({x:x,y:y},at||{}));
+    t.textContent=s;
+    return t;
+  }
+  if(opts.labels!==false){
+    gGrid.appendChild(txt(0.38,-0.38,'0',{class:'plabel'}));
+    for(let i=-maxU;i<=maxU;i++){
+      if(i===0||i%2!==0)continue;
+      gGrid.appendChild(txt(i,-0.45,String(i).replace('-',MINUS),{class:'plabel','text-anchor':'middle'}));
+      gGrid.appendChild(txt(-0.45,-i+0.2,String(i).replace('-',MINUS),{class:'plabel','text-anchor':'end'}));
+    }
+    gGrid.appendChild(txt(maxU-0.15,-0.7,'x',{class:'plabel','font-style':'italic','font-weight':'700'}));
+    gGrid.appendChild(txt(0.7,-maxU+0.35,'y',{class:'plabel','font-style':'italic','font-weight':'700'}));
+  }
+  /* API gambar (lapisan dinamis) */
+  function clearDraw(){gDraw.innerHTML='';}
+  function lineM(x1,y1,x2,y2,o){
+    o=o||{};
+    const a=el('line',{x1:x1,y1:-y1,x2:x2,y2:-y2,stroke:o.color||C.ink,'stroke-width':o.w||0.1,'stroke-linecap':'round'});
+    if(o.dash)a.setAttribute('stroke-dasharray','0.42 0.3');
+    if(o.arrow)a.setAttribute('marker-end',marker(o.color||C.ink));
+    gDraw.appendChild(a);
+    return a;
+  }
+  function circleM(x,y,o){
+    o=o||{};
+    const c=el('circle',{cx:x,cy:-y,r:o.r||0.3,fill:o.hollow?'#fff':(o.color||C.ink),stroke:o.color||C.ink,'stroke-width':0.12});
+    gDraw.appendChild(c);
+    return c;
+  }
+  function textM(x,y,s,o){
+    o=o||{};
+    const t=el('text',{x:x,y:-y,class:'plabel',fill:o.color||C.ink,'font-weight':o.weight||'800','font-size':(o.size||0.72)+'px','text-anchor':o.anchor||'middle'});
+    t.textContent=s;
+    gDraw.appendChild(t);
+    return t;
+  }
+  function arcM(cx,cy,r,a1,a2,o){
+    o=o||{};
+    const rad=Math.PI/180;
+    const x1=cx+r*Math.cos(a1*rad),y1=cy+r*Math.sin(a1*rad);
+    const x2=cx+r*Math.cos(a2*rad),y2=cy+r*Math.sin(a2*rad);
+    const span=Math.abs(a2-a1);
+    const large=span>180?1:0;
+    const sweep=a2>a1?0:1;
+    const d='M'+x1+' '+(-y1)+' A '+r+' '+r+' 0 '+large+' '+sweep+' '+x2+' '+(-y2);
+    const p=el('path',{d:d,fill:'none',stroke:o.color||C.ink,'stroke-width':o.w||0.09});
+    if(o.arrow)p.setAttribute('marker-end',marker(o.color||C.ink));
+    gDraw.appendChild(p);
+    return p;
+  }
+  /* API titik interaktif (lapisan awet, tidak ikut terhapus) */
+  function hotClear(){gHot.innerHTML='';}
+  function clamp(v){return Math.max(-(maxU-0.4),Math.min(maxU-0.4,v));}
+  function hotNode(x,y,o){
+    o=o||{};
+    const g=el('g',{class:'pdrag'});
+    const cx=x,cy=-y;
+    let c;
+    if(o.cross){
+      c=el('circle',{cx:cx,cy:cy,r:0.3,fill:'#fff',stroke:o.color,'stroke-width':0.12});
+      g.appendChild(c);
+      const lh=el('line',{x1:cx-0.5,y1:cy,x2:cx+0.5,y2:cy,stroke:o.color,'stroke-width':0.1,'stroke-linecap':'round'});
+      const lv=el('line',{x1:cx,y1:cy-0.5,x2:cx,y2:cy+0.5,stroke:o.color,'stroke-width':0.1,'stroke-linecap':'round'});
+      lh.setAttribute('class','crossh');lv.setAttribute('class','crossv');
+      g.appendChild(lh);g.appendChild(lv);
+    }else{
+      c=el('circle',{cx:cx,cy:cy,r:0.33,fill:o.color,stroke:'#fff','stroke-width':0.08});
+      g.appendChild(c);
+    }
+    let lb=null;
+    if(o.label){
+      lb=txt(x+0.45,-(y)-0.42,o.label,{class:'plabel',fill:o.color,'font-size':'0.8px','text-anchor':'start'});
+      g.appendChild(lb);
+    }
+    gHot.appendChild(g);
+    function set(nx,ny){
+      nx=clamp(nx);ny=clamp(ny);
+      c.setAttribute('cx',nx);c.setAttribute('cy',-ny);
+      const lh=$('.crossh',g),lv=$('.crossv',g);
+      if(lh){lh.setAttribute('x1',nx-0.5);lh.setAttribute('x2',nx+0.5);lh.setAttribute('y1',-ny);lh.setAttribute('y2',-ny);}
+      if(lv){lv.setAttribute('x1',nx);lv.setAttribute('x2',nx);lv.setAttribute('y1',-ny-0.5);lv.setAttribute('y2',-ny+0.5);}
+      if(lb){
+        const ly=(ny>maxU-1.2)?(ny-0.95):(ny+0.42);
+        const lx=(nx>maxU-1.6)?(nx-1.35):(nx+0.45);
+        lb.setAttribute('x',lx);lb.setAttribute('y',-ly);
+      }
+    }
+    if(o.drag){
+      g.addEventListener('pointerdown',ev=>{
+        if(ev.button)return;
+        ev.preventDefault();
+        try{g.setPointerCapture(ev.pointerId);}catch(e){}
+        function move(e2){
+          const pt=svg.createSVGPoint();
+          pt.x=e2.clientX;pt.y=e2.clientY;
+          const u=pt.matrixTransform(svg.getScreenCTM().inverse());
+          o.drag(Math.round(clamp(u.x)),Math.round(clamp(-u.y)));
+        }
+        function up(){
+          g.removeEventListener('pointermove',move);
+          g.removeEventListener('pointerup',up);
+          g.removeEventListener('pointercancel',up);
+        }
+        g.addEventListener('pointermove',move);
+        g.addEventListener('pointerup',up);
+        g.addEventListener('pointercancel',up);
+      });
+    }
+    return {set:set,g:g};
+  }
+  /* klik bebas */
+  function onClick(cb){
+    svg.addEventListener('click',ev=>{
+      const pt=svg.createSVGPoint();
+      pt.x=ev.clientX;pt.y=ev.clientY;
+      const u=pt.matrixTransform(svg.getScreenCTM().inverse());
+      cb(u.x,-u.y);
+    });
+  }
+  return {svg:svg,maxU:maxU,clearDraw:clearDraw,lineM:lineM,circleM:circleM,textM:textM,arcM:arcM,hotPoint:(x,y,o)=>hotNode(x,y,o),hotCross:(x,y,o)=>hotNode(x,y,Object.assign({cross:true},o)),hotClear:hotClear,onClick:onClick};
+}
+function poly(pl,pts,o){
+  o=o||{};
+  for(let i=0;i<pts.length;i++){
+    const a=pts[i],b=pts[(i+1)%pts.length];
+    pl.lineM(a[0],a[1],b[0],b[1],{color:o.color||C.ink,dash:o.dash,w:o.w});
+  }
+}
+
+/* ---------- slide 3: papan mini ---------- */
+function initMini(){
+  const pl=createPlane($('#pl-mini'),{maxU:5});
+  let hp=null;
+  function upd(x,y){
+    $('#ro-mini').innerHTML='Titik P'+coord(x,y)+' \u2014 '+quadrant(x,y);
+  }
+  pl.onClick((x,y)=>{
+    x=Math.round(x);y=Math.round(y);
+    if(!hp)hp=pl.hotPoint(x,y,{color:C.ink,label:'P',drag:(nx,ny)=>upd(nx,ny)});
+    else hp.set(x,y);
+    upd(x,y);
+  });
+}
+
+/* ---------- ilustrasi statis slide konsep ---------- */
+function ilTrans(){
+  const pl=createPlane($('#il-trans'),{maxU:6});
+  const T=[2,-1],tri=[[1,2],[4,2],[2,5]],L=['A','B','C'];
+  poly(pl,tri,{color:C.tr});
+  tri.forEach((p,i)=>{
+    const q=trans(p,T);
+    pl.circleM(p[0],p[1],{color:C.tr,r:0.26});
+    pl.lineM(p[0],p[1],q[0],q[1],{color:C.tr,dash:true,arrow:true});
+    pl.circleM(q[0],q[1],{color:C.tr,hollow:true,r:0.26});
+    pl.textM(p[0]-0.5,p[1]+0.42,L[i],{color:C.tr,anchor:'end'});
+    pl.textM(q[0]+0.5,q[1]+0.42,L[i]+'\u2032',{color:C.tr,anchor:'start'});
+  });
+}
+function ilRefl(){
+  const pl=createPlane($('#il-refl'),{maxU:5});
+  const tri=[[-4,1],[-2,1],[-3,4]],L=['A','B','C'];
+  pl.lineM(0,-4.6,0,4.6,{color:C.re,w:0.18});
+  poly(pl,tri,{color:C.re});
+  tri.forEach((p,i)=>{
+    const q=reflect(p,'Y');
+    pl.circleM(p[0],p[1],{color:C.re,r:0.26});
+    pl.lineM(p[0],p[1],q[0],q[1],{color:'#B794F6',dash:true});
+    pl.circleM(q[0],q[1],{color:C.re,hollow:true,r:0.26});
+    pl.textM(p[0]-0.5,p[1]+0.45,L[i],{color:C.re,anchor:'end'});
+    pl.textM(q[0]+0.5,q[1]+0.45,L[i]+'\u2032',{color:C.re,anchor:'start'});
+  });
+}
+function ilRot(){
+  const pl=createPlane($('#il-rot'),{maxU:5});
+  const p=[4,1],q=rot(p,90);
+  pl.lineM(0,0,p[0],p[1],{color:'#FDBA74',dash:true});
+  pl.lineM(0,0,q[0],q[1],{color:'#FDBA74',dash:true});
+  pl.arcM(0,0,1.7,14,104,{color:C.ro,arrow:true});
+  pl.textM(1.55,1.45,'90\u00B0',{color:C.ro,size:0.66});
+  pl.circleM(0,0,{color:C.ro,r:0.22});
+  pl.circleM(p[0],p[1],{color:C.ro,r:0.3});
+  pl.circleM(q[0],q[1],{color:C.ro,hollow:true,r:0.3});
+  pl.textM(p[0]+0.5,p[1]+0.4,'P',{color:C.ro,anchor:'start'});
+  pl.textM(q[0]+0.5,q[1]+0.4,'P\u2032',{color:C.ro,anchor:'start'});
+  pl.textM(-0.45,-0.45,'O',{color:C.ro,anchor:'end'});
+}
+function ilDi(){
+  const pl=createPlane($('#il-di'),{maxU:7});
+  const tri=[[1,1],[3,1],[2,3]],L=['A','B','C'],k=2;
+  poly(pl,tri,{color:C.di});
+  tri.forEach((p,i)=>{
+    const q=dil(p,[0,0],k);
+    pl.lineM(0,0,p[0],p[1],{color:'#A7F3D0',dash:true});
+    pl.lineM(p[0],p[1],q[0],q[1],{color:C.di,arrow:true});
+    pl.circleM(p[0],p[1],{color:C.di,r:0.26});
+    pl.circleM(q[0],q[1],{color:C.di,hollow:true,r:0.26});
+    pl.textM(p[0]+0.45,p[1]+0.45,L[i],{color:C.di,anchor:'start'});
+    pl.textM(q[0]+0.45,q[1]+0.45,L[i]+'\u2032',{color:C.di,anchor:'start'});
+  });
+  pl.circleM(0,0,{color:C.di,r:0.22});
+  pl.textM(-0.45,-0.45,'O',{color:C.di,anchor:'end'});
+}
+
+/* ---------- kontrol segmen bersama ---------- */
+function segInit(id,cb){
+  const box=$('#'+id);
+  $$('button',box).forEach(b=>b.addEventListener('click',()=>{
+    $$('button',box).forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');
+    cb(b.dataset.v);
+  }));
+  return {get(){const b=$('button.on',box);return b?b.dataset.v:null;},set(v){$$('button',box).forEach(x=>x.classList.toggle('on',x.dataset.v===v));}};
+}
+function randPt(){return [Math.round(Math.random()*10-5),Math.round(Math.random()*10-5)];}
+
+/* ---------- LAB 1 · TRANSLASI ---------- */
+function initLabTrans(){
+  const pl=createPlane($('#pl-trans'),{maxU:9});
+  const DEF={mode:'titik',pts:[[2,3]],a:4,b:-1};
+  const st={mode:'titik',pts:[[2,3]],a:4,b:-1};
+  let hot=[];
+  function buildHot(){
+    pl.hotClear();
+    const n=st.mode==='segitiga'?3:1;
+    const labels=n===1?['P']:['A','B','C'];
+    while(st.pts.length<n)st.pts.push(randPt());
+    st.pts.length=n;
+    hot=[];
+    for(let i=0;i<n;i++){
+      const idx=i;
+      hot.push(pl.hotPoint(st.pts[i][0],st.pts[i][1],{color:C.tr,label:labels[i],drag:(x,y)=>{st.pts[idx]=[x,y];draw();}}));
+    }
+    draw();
+  }
+  function draw(){
+    pl.clearDraw();
+    const labels=st.mode==='segitiga'?['A','B','C']:['P'];
+    st.pts.forEach((p,i)=>{
+      const q=trans(p,[st.a,st.b]);
+      pl.lineM(p[0],p[1],q[0],q[1],{color:C.tr,arrow:true});
+      pl.circleM(q[0],q[1],{color:C.tr,hollow:true});
+      pl.textM(q[0]+0.5,q[1]+0.5,labels[i]+'\u2032',{color:C.tr,anchor:'start'});
+    });
+    const ro=$('#ro-trans');
+    if(st.mode==='titik'){
+      const p=st.pts[0],q=trans(p,[st.a,st.b]);
+      ro.innerHTML='P'+coord(p[0],p[1])+' \u27F6 P\u2032('+term(p[0],st.a)+', '+term(p[1],st.b)+') = <span class="hl">P\u2032'+coord(q[0],q[1])+'</span>';
+    }else{
+      const lines=st.pts.map((p,i)=>labels[i]+coord(p[0],p[1])+' \u27F6 '+labels[i]+'\u2032'+coord(trans(p,[st.a,st.b])[0],trans(p,[st.a,st.b])[1]));
+      ro.innerHTML=lines.join('<br>')+'<br><span class="hl">Semua bergeser sama: T('+fmtNum(st.a)+', '+fmtNum(st.b)+')</span>';
+    }
+  }
+  const sa=$('#sl-trans-a'),sb=$('#sl-trans-b');
+  sa.addEventListener('input',()=>{st.a=+sa.value;$('#vc-trans-a').textContent=fmtNum(st.a);draw();});
+  sb.addEventListener('input',()=>{st.b=+sb.value;$('#vc-trans-b').textContent=fmtNum(st.b);draw();});
+  const segM=segInit('seg-trans-mode',v=>{st.mode=v;buildHot();});
+  $('#btn-trans-acak').addEventListener('click',()=>{
+    const A=randPt();
+    if(st.mode==='segitiga'){
+      const dx=Math.random()<0.5?-1:1,dy=Math.random()<0.5?-1:1;
+      st.pts=[[A[0],A[1]],[A[0]+(2+Math.round(Math.random()*2))*dx,A[1]],[A[0],A[1]+(2+Math.round(Math.random()*2))*dy]];
+    }else st.pts=[A];
+    hot.forEach((h,i)=>h.set(st.pts[i][0],st.pts[i][1]));
+    draw();
+  });
+  $('#btn-trans-reset').addEventListener('click',()=>{
+    st.mode=DEF.mode;st.a=DEF.a;st.b=DEF.b;st.pts=DEF.pts.map(p=>p.slice());
+    sa.value=st.a;sb.value=st.b;
+    $('#vc-trans-a').textContent=fmtNum(st.a);$('#vc-trans-b').textContent=fmtNum(st.b);
+    segM.set(DEF.mode);
+    buildHot();
+  });
+  buildHot();
+}
+
+/* ---------- LAB 2 · REFLEKSI ---------- */
+function initLabRefl(){
+  const pl=createPlane($('#pl-refl'),{maxU:9});
+  const DEF={p:[3,4],m:'X'};
+  const st={p:[3,4],m:'X'};
+  const RULE={X:'(x, y) \u27F6 (x, \u2212y)',Y:'(x, y) \u27F6 (\u2212x, y)',yx:'(x, y) \u27F6 (y, x)','y-x':'(x, y) \u27F6 (\u2212y, \u2212x)',O:'(x, y) \u27F6 (\u2212x, \u2212y)'};
+  function draw(){
+    pl.clearDraw();
+    const p=st.p,q=reflect(p,st.m);
+    if(st.m==='X')pl.lineM(-9,0,9,0,{color:C.re,w:0.2});
+    else if(st.m==='Y')pl.lineM(0,-9,0,9,{color:C.re,w:0.2});
+    else if(st.m==='yx')pl.lineM(-9,-9,9,9,{color:C.re,w:0.2});
+    else if(st.m==='y-x')pl.lineM(-9,9,9,-9,{color:C.re,w:0.2});
+    else{
+      pl.circleM(0,0,{color:C.re,r:0.22});
+      pl.lineM(-0.55,0,0.55,0,{color:C.re,w:0.1});
+      pl.lineM(0,-0.55,0,0.55,{color:C.re,w:0.1});
+    }
+    pl.lineM(p[0],p[1],q[0],q[1],{color:'#B794F6',dash:true});
+    let f=null;
+    if(st.m==='X')f=[p[0],0];
+    else if(st.m==='Y')f=[0,p[1]];
+    else if(st.m==='yx')f=[(p[0]+p[1])/2,(p[0]+p[1])/2];
+    else if(st.m==='y-x'){const d=(p[0]+p[1])/2;f=[p[0]-d,p[1]-d];}
+    if(f)pl.circleM(f[0],f[1],{color:'#B794F6',r:0.15});
+    pl.textM(q[0]+0.5,q[1]+0.5,'P\u2032',{color:C.re,anchor:'start'});
+    $('#ro-refl').innerHTML='P'+coord(p[0],p[1])+' \u27F6 P\u2032'+coord(q[0],q[1])+'<br><span class="hl">'+RULE[st.m]+'</span>'+(st.m==='yx'?'<br>(x dan y silang bertukar)':'')+(st.m==='O'?'<br>(sama seperti rotasi 180\u00B0)':'');
+  }
+  const hotP=pl.hotPoint(st.p[0],st.p[1],{color:C.re,label:'P',drag:(x,y)=>{st.p=[x,y];draw();}});
+  const segM=segInit('seg-refl-mirror',v=>{st.m=v;draw();});
+  $('#btn-refl-acak').addEventListener('click',()=>{
+    const p=randPt();
+    st.p=p;hotP.set(p[0],p[1]);draw();
+  });
+  $('#btn-refl-reset').addEventListener('click',()=>{
+    st.p=DEF.p.slice();st.m=DEF.m;
+    hotP.set(DEF.p[0],DEF.p[1]);segM.set(DEF.m);draw();
+  });
+  draw();
+}
+
+/* ---------- LAB 3 · ROTASI ---------- */
+function initLabRot(){
+  const pl=createPlane($('#pl-rot'),{maxU:9});
+  const DEF={p:[4,2],c:[0,0],ang:90};
+  const st={p:[4,2],c:[0,0],ang:90};
+  function draw(){
+    pl.clearDraw();
+    const p=st.p,c=st.c,q=rotC(p,c,st.ang);
+    const dx=p[0]-c[0],dy=p[1]-c[1];
+    const r=Math.hypot(dx,dy);
+    pl.lineM(c[0],c[1],p[0],p[1],{color:'#FDBA74',dash:true});
+    pl.lineM(c[0],c[1],q[0],q[1],{color:'#FDBA74',dash:true});
+    if(r>0.8){
+      const a1=Math.atan2(dy,dx)*180/Math.PI;
+      const a2=a1+st.ang;
+      pl.arcM(c[0],c[1],Math.min(r,1.7),a1,a2,{color:C.ro,arrow:true});
+      const mid=(a1+a2)/2,rad=Math.min(r,1.7)*0.62;
+      pl.textM(c[0]+rad*Math.cos(mid*Math.PI/180),c[1]+rad*Math.sin(mid*Math.PI/180),(st.ang>0?'+':'')+st.ang+'\u00B0',{color:C.ro,size:0.6});
+    }
+    pl.textM(q[0]+0.5,q[1]+0.5,'P\u2032',{color:C.ro,anchor:'start'});
+    let inner;
+    if(c[0]===0&&c[1]===0){
+      const rule=st.ang===90?'(x, y) \u27F6 (\u2212y, x)':(st.ang===-90?'(x, y) \u27F6 (y, \u2212x)':'(x, y) \u27F6 (\u2212x, \u2212y)');
+      inner='P'+coord(p[0],p[1])+' \u27F6 P\u2032'+coord(q[0],q[1])+'<br><span class="hl">'+rule+'</span><br>R(O, '+(st.ang>0?'+':'')+st.ang+'\u00B0)';
+    }else{
+      const d=[p[0]-c[0],p[1]-c[1]],rr=rot(d,st.ang);
+      inner='P\u2212C = '+coord(d[0],d[1])+' \u27F6 diputar \u27F6 '+coord(rr[0],rr[1])+'<br>P\u2032 = C + '+coord(rr[0],rr[1])+' = <span class="hl">P\u2032'+coord(q[0],q[1])+'</span><br>Pusat C'+coord(c[0],c[1]);
+    }
+    $('#ro-rot').innerHTML=inner;
+  }
+  pl.hotPoint(st.p[0],st.p[1],{color:C.ro,label:'P',drag:(x,y)=>{st.p=[x,y];draw();}});
+  pl.hotCross(st.c[0],st.c[1],{color:C.ro,label:'C',drag:(x,y)=>{st.c=[x,y];draw();}});
+  const segA=segInit('seg-rot-ang',v=>{st.ang=+v;draw();});
+  $('#btn-rot-acak').addEventListener('click',()=>{
+    const p=randPt();
+    st.p=p;draw();
+    /* tarik ulang titik: geser sedikit supaya terlihat */
+    pl.hotClear(); /* tak efisien, tapi titik & pusat dibuat ulang */
+    pl.hotPoint(st.p[0],st.p[1],{color:C.ro,label:'P',drag:(x,y)=>{st.p=[x,y];draw();}});
+    pl.hotCross(st.c[0],st.c[1],{color:C.ro,label:'C',drag:(x,y)=>{st.c=[x,y];draw();}});
+    draw();
+  });
+  $('#btn-rot-reset').addEventListener('click',()=>{
+    st.p=DEF.p.slice();st.c=DEF.c.slice();st.ang=DEF.ang;
+    pl.hotClear();
+    pl.hotPoint(st.p[0],st.p[1],{color:C.ro,label:'P',drag:(x,y)=>{st.p=[x,y];draw();}});
+    pl.hotCross(st.c[0],st.c[1],{color:C.ro,label:'C',drag:(x,y)=>{st.c=[x,y];draw();}});
+    segA.set(String(DEF.ang));
+    draw();
+  });
+  draw();
+}
+
+/* ---------- LAB 4 · DILATASI ---------- */
+function initLabDi(){
+  const pl=createPlane($('#pl-di'),{maxU:9});
+  const DEF={mode:'titik',pts:[[3,1]],c:[0,0],k:2};
+  const st={mode:'titik',pts:[[3,1]],c:[0,0],k:2};
+  let hot=[];
+  function buildHot(){
+    pl.hotClear();
+    const n=st.mode==='segitiga'?3:1;
+    const labels=n===1?['P']:['A','B','C'];
+    while(st.pts.length<n)st.pts.push(randPt());
+    st.pts.length=n;
+    hot=[];
+    for(let i=0;i<n;i++){
+      const idx=i;
+      hot.push(pl.hotPoint(st.pts[i][0],st.pts[i][1],{color:C.di,label:labels[i],drag:(x,y)=>{st.pts[idx]=[x,y];draw();}}));
+    }
+    pl.hotCross(st.c[0],st.c[1],{color:C.di,label:'C',drag:(x,y)=>{st.c=[x,y];draw();}});
+    draw();
+  }
+  function draw(){
+    pl.clearDraw();
+    const labels=st.mode==='segitiga'?['A','B','C']:['P'];
+    st.pts.forEach((p,i)=>{
+      const q=dil(p,st.c,st.k);
+      pl.lineM(st.c[0],st.c[1],p[0],p[1],{color:'#A7F3D0',dash:true});
+      pl.lineM(p[0],p[1],q[0],q[1],{color:C.di,arrow:true});
+      pl.circleM(q[0],q[1],{color:C.di,hollow:true});
+      pl.textM(q[0]+0.5,q[1]+0.5,labels[i]+'\u2032',{color:C.di,anchor:'start'});
+    });
+    const p=st.pts[0],q=dil(p,st.c,st.k);
+    const ro=$('#ro-di');
+    let inner;
+    if(st.c[0]===0&&st.c[1]===0){
+      inner='P'+coord(p[0],p[1])+' \u27F6 P\u2032('+fmtNum(st.k)+'\u00D7'+fmtNum(p[0])+', '+fmtNum(st.k)+'\u00D7'+fmtNum(p[1])+') = <span class="hl">P\u2032'+coord(q[0],q[1])+'</span><br>D(O, '+fmtNum(st.k)+') \u00B7 sisi \u00D7'+fmtNum(Math.abs(st.k))+', luas \u00D7'+fmtNum(Math.abs(st.k*st.k));
+    }else{
+      const d=[p[0]-st.c[0],p[1]-st.c[1]];
+      inner='P\u2032 = C + k\u00D7(P\u2212C) = '+coord(st.c[0],st.c[1])+' + '+fmtNum(st.k)+'\u00D7'+coord(d[0],d[1])+' = <span class="hl">P\u2032'+coord(q[0],q[1])+'</span><br>Pusat C'+coord(st.c[0],st.c[1]);
+    }
+    if(st.mode==='segitiga'){
+      const lines=st.pts.map((pp,i)=>labels[i]+coord(pp[0],pp[1])+' \u27F6 '+labels[i]+'\u2032'+coord(dil(pp,st.c,st.k)[0],dil(pp,st.c,st.k)[1]));
+      inner=lines.join('<br>')+'<br>'+inner;
+    }
+    ro.innerHTML=inner;
+  }
+  const sk=$('#sl-di-k');
+  sk.addEventListener('input',()=>{
+    let v=+sk.value;
+    if(v===0){v=0.5;sk.value='0.5';}
+    st.k=v;$('#vc-di-k').textContent=fmtNum(v);draw();
+  });
+  const segM=segInit('seg-di-mode',v=>{st.mode=v;buildHot();});
+  $('#btn-di-acak').addEventListener('click',()=>{
+    const A=randPt();
+    if(st.mode==='segitiga'){
+      const dx=Math.random()<0.5?-1:1,dy=Math.random()<0.5?-1:1;
+      st.pts=[[A[0],A[1]],[A[0]+(2+Math.round(Math.random()*2))*dx,A[1]],[A[0],A[1]+(2+Math.round(Math.random()*2))*dy]];
+    }else st.pts=[A];
+    hot.forEach((h,i)=>h.set(st.pts[i][0],st.pts[i][1]));
+    draw();
+  });
+  $('#btn-di-reset').addEventListener('click',()=>{
+    st.mode=DEF.mode;st.k=DEF.k;st.c=DEF.c.slice();st.pts=DEF.pts.map(p=>p.slice());
+    sk.value=st.k;$('#vc-di-k').textContent=fmtNum(st.k);
+    segM.set(DEF.mode);
+    buildHot();
+  });
+  buildHot();
+}
+
+/* ---------- mesin kuis (latihan) ---------- */
+function renderQuiz(rootId,qs){
+  const root=$('#'+rootId);
+  root.innerHTML='';
+  const st={ok:0,done:0};
+  const head=document.createElement('div');
+  head.className='qhead';
+  head.innerHTML='<span class="scorechip" id="sc-'+rootId+'">Skor: 0/'+qs.length+'</span>'+
+    '<span class="muted" style="font-size:.85rem" id="pg-'+rootId+'">Terjawab: 0/'+qs.length+'</span>'+
+    '<span class="spacer"></span>'+
+    '<button class="btn small ghost" id="rs-'+rootId+'" type="button">\u21BA Reset Kuis</button>';
+  root.appendChild(head);
+  qs.forEach((it,idx)=>{
+    const card=document.createElement('div');
+    card.className='qcard';
+    let optHtml='';
+    it.opts.forEach((op,i)=>{
+      optHtml+='<button type="button" class="opt" data-i="'+i+'"><span class="letter">'+LETTERS[i]+'</span><span>'+op+'</span></button>';
+    });
+    card.innerHTML='<div class="qnum">Soal '+(idx+1)+' <span class="lvchip">'+it.lv+'</span></div>'+
+      '<div class="qtext">'+it.q+'</div>'+
+      '<div class="opts">'+optHtml+'</div>'+
+      '<div class="qactions"><button type="button" class="btn small" disabled data-cek>Cek Jawaban</button>'+
+      '<span class="pnote">Pilih satu jawaban, lalu cek.</span></div>'+
+      '<div class="fb" data-fb></div>';
+    root.appendChild(card);
+    let chosen=null,checked=false;
+    const optBtns=$$('.opt',card);
+    const cekBtn=$('[data-cek]',card);
+    const fb=$('[data-fb]',card);
+    optBtns.forEach(b=>{
+      b.addEventListener('click',()=>{
+        if(checked)return;
+        optBtns.forEach(x=>x.classList.remove('sel'));
+        b.classList.add('sel');
+        chosen=+b.dataset.i;
+        cekBtn.disabled=false;
+      });
+    });
+    cekBtn.addEventListener('click',()=>{
+      if(checked||chosen===null)return;
+      checked=true;
+      st.done++;
+      const benar=chosen===it.c;
+      if(benar)st.ok++;
+      optBtns.forEach((b,i)=>{
+        b.disabled=true;
+        if(i===it.c)b.classList.add('right');
+        else if(i===chosen)b.classList.add('wrong');
+        else b.classList.add('faded');
+      });
+      fb.className='fb show '+(benar?'ok':'no');
+      fb.innerHTML='<div class="verdict">'+(benar?'\u2705 Benar! Kerja bagus.':'\u274C Belum tepat. Jawaban benar: <b>'+LETTERS[it.c]+'. '+it.opts[it.c]+'</b>')+'</div>'+
+        '<div class="why"><b>Pembahasan:</b> '+it.pemb+'</div>';
+      cekBtn.disabled=true;
+      $('#sc-'+rootId).textContent='Skor: '+st.ok+'/'+qs.length;
+      $('#pg-'+rootId).textContent='Terjawab: '+st.done+'/'+qs.length;
+      if(st.done===qs.length){
+        const puja=st.ok===qs.length?'\uD83C\uDF1F Sempurna! Kamu siap lanjut ke materi berikutnya.':(st.ok>=3?'\uD83C\uDF89 Bagus! Baca ulang pembahasan soal yang keliru, lalu lanjut.':'\uD83D\uDCAA Semangat! Buka lagi slide Rumus Cepat & Lab, lalu Reset Kuis untuk coba lagi.');
+        fb.insertAdjacentHTML('afterend','<div class="memo" data-final>\uD83C\uDFC6 <b>Skor akhir kuis ini: '+st.ok+'/'+qs.length+'.</b> '+puja+'</div>');
+      }
+    });
+  });
+  $('#rs-'+rootId).addEventListener('click',()=>renderQuiz(rootId,qs));
+}
+
+/* ---------- mesin ujian akhir ---------- */
+const EXAM=DATA.ujian;
+const EX={cur:0,ans:new Array(EXAM.length).fill(null)};
+let RESULT=null;
+function examScore(){
+  let ok=0;
+  EX.ans.forEach((a,i)=>{if(a===EXAM[i].c)ok++;});
+  return ok;
+}
+function renderExam(){
+  const root=$('#exam-root');
+  if(!root.dataset.built){
+    root.dataset.built='1';
+    root.innerHTML='<div class="examtop"><div class="dots" id="ex-dots"></div>'+
+      '<span class="scorechip" id="ex-count" style="background:#FDECEC;color:var(--c-ex)">0/'+EXAM.length+' terjawab</span></div>'+
+      '<div id="ex-card"></div>'+
+      '<div class="qactions" style="justify-content:space-between">'+
+      '<button type="button" class="btn small ghost" id="ex-prev">\u25C0 Sebelumnya</button>'+
+      '<button type="button" class="btn" id="ex-submit" disabled>\uD83C\uDFC1 Kumpulkan &amp; Lihat Skor</button>'+
+      '<button type="button" class="btn small ghost" id="ex-next">Berikutnya \u25B6</button></div>';
+    const dots=$('#ex-dots');
+    EXAM.forEach((_,i)=>{
+      const d=document.createElement('button');
+      d.type='button';
+      d.className='dot';
+      d.textContent=(i+1);
+      d.addEventListener('click',()=>{EX.cur=i;showExamQ();});
+      dots.appendChild(d);
+    });
+    $('#ex-prev').addEventListener('click',()=>{EX.cur=Math.max(0,EX.cur-1);showExamQ();});
+    $('#ex-next').addEventListener('click',()=>{EX.cur=Math.min(EXAM.length-1,EX.cur+1);showExamQ();});
+    $('#ex-submit').addEventListener('click',submitExam);
+  }
+  showExamQ();
+}
+function showExamQ(){
+  const i=EX.cur,it=EXAM[i];
+  $$('#ex-dots .dot').forEach((d,j)=>{
+    d.classList.toggle('cur',j===i);
+    d.classList.toggle('done',EX.ans[j]!==null);
+  });
+  let optHtml='';
+  it.opts.forEach((op,k)=>{
+    optHtml+='<button type="button" class="opt'+(EX.ans[i]===k?' sel':'')+'" data-i="'+k+'"><span class="letter">'+LETTERS[k]+'</span><span>'+op+'</span></button>';
+  });
+  $('#ex-card').innerHTML='<div class="qcard" style="border-left-color:var(--c-ex)">'+
+    '<div class="qnum" style="color:var(--c-ex)">Soal '+(i+1)+' dari '+EXAM.length+' <span class="lvchip" style="background:#FDECEC">'+it.lv+'</span></div>'+
+    '<div class="qtext">'+it.q+'</div><div class="opts">'+optHtml+'</div></div>';
+  $$('#ex-card .opt').forEach(b=>{
+    b.addEventListener('click',()=>{
+      EX.ans[i]=+b.dataset.i;
+      $$('#ex-card .opt').forEach(x=>x.classList.remove('sel'));
+      b.classList.add('sel');
+      $$('#ex-dots .dot')[i].classList.add('done');
+      updateExamCount();
+    });
+  });
+  $('#ex-prev').disabled=(i===0);
+  $('#ex-next').disabled=(i===EXAM.length-1);
+}
+function updateExamCount(){
+  const n=EX.ans.filter(a=>a!==null).length;
+  $('#ex-count').textContent=n+'/'+EXAM.length+' terjawab';
+  $('#ex-submit').disabled=(n<EXAM.length);
+}
+function submitExam(){
+  const ok=examScore();
+  RESULT={ok:ok,ans:EX.ans.slice()};
+  go(21);
+}
+function resetExam(){
+  EX.cur=0;
+  EX.ans=new Array(EXAM.length).fill(null);
+  RESULT=null;
+  const root=$('#exam-root');
+  root.dataset.built='';
+  $('#ex-count').textContent='0/'+EXAM.length+' terjawab';
+  renderExam();
+}
+
+/* ---------- layar hasil ---------- */
+function renderResult(){
+  const root=$('#result-root');
+  if(!RESULT){
+    root.innerHTML='<div class="card center" id="result-empty"><h3>\u23F3 Belum Ada Hasil</h3>'+
+      '<p>Kamu belum mengumpulkan ujian. Kerjakan dulu 10 soalnya \u2014 tenang, tidak ada nilai sebelum dikumpulkan!</p>'+
+      '<button class="btn" id="btn-go-exam">\uD83C\uDFC1 Mulai Ujian Sekarang</button></div>';
+    $('#btn-go-exam').addEventListener('click',()=>go(20));
+    return;
+  }
+  const ok=RESULT.ok,pct=Math.round(ok/EXAM.length*100);
+  const pred=pct>=90?'\uD83C\uDF1F Luar Biasa!':(pct>=80?'\uD83C\uDF89 Hebat Sekali!':(pct>=70?'\uD83D\uDC4D Bagus, Pertahankan!':(pct>=60?'\uD83D\uDE42 Cukup \u2014 Ayo Ditingkatkan!':'\uD83D\uDCAA Jangan Menyerah, Coba Lagi!')));
+  const col=pct>=70?C.ok:(pct>=60?C.gold:C.bad);
+  const circ=540.354,dash=circ*pct/100;
+  let h='<div class="card"><div class="scorewrap">'+
+    '<div class="scorecircle"><svg viewBox="0 0 200 200">'+
+    '<circle cx="100" cy="100" r="86" fill="none" stroke="#E3E9F6" stroke-width="16"/>'+
+    '<circle cx="100" cy="100" r="86" fill="none" stroke="'+col+'" stroke-width="16" stroke-linecap="round" stroke-dasharray="'+dash+' '+circ+'"/>'+
+    '</svg><div class="num"><b style="color:'+col+'">'+pct+'%</b><span>'+ok+' dari '+EXAM.length+' benar</span></div></div>'+
+    '<div><div class="pred" style="color:'+col+'">'+pred+'</div>'+
+    '<p style="margin:8px 0 0">Skor akhir ujianmu: <b>'+ok+'/'+EXAM.length+'</b> ('+pct+'%). '+
+    (pct>=70?'Pertahankan! Baca pembahasan di bawah untuk soal yang keliru \u2014 lalu lanjut ke refleksi diri.':'Tidak apa-apa! Baca pembahasan tiap soal di bawah dengan saksama, buka ulang slide Rumus Cepat, lalu tekan <b>Ulangi Ujian</b>.')+'</p>'+
+    '<div class="scoremini"><span class="sminichip good">\u2705 Benar: '+ok+'</span><span class="sminichip bad">\u274C Salah: '+(EXAM.length-ok)+'</span></div>'+
+    '<div class="rowbtns mt"><button class="btn small" id="btn-retry">\uD83D\uDD01 Ulangi Ujian</button><button class="btn small ghost" id="btn-review">Lihat Ujian Lagi</button></div>'+
+    '</div></div></div>'+
+    '<h3 class="mt" style="margin-bottom:10px">\uD83D\uDCD6 Pembahasan Lengkap</h3>';
+  EXAM.forEach((it,i)=>{
+    const u=RESULT.ans[i];
+    const benar=u===it.c;
+    let optList='';
+    it.opts.forEach((op,k)=>{
+      let marks='';
+      if(k===it.c)marks+=' \u2705';
+      if(k===u&&k!==it.c)marks+=' (\u274C pilihanmu)';
+      if(k===u&&k===it.c)marks+=' (pilihanmu)';
+      optList+='<div>'+LETTERS[k]+'. '+op+marks+'</div>';
+    });
+    h+='<details class="acc"><summary><span class="mark">'+(benar?'\u2705':'\u274C')+'</span> Soal '+(i+1)+' \u2014 pilihanmu: '+(u===null?'\u2014':LETTERS[u]+'.'+(benar?' benar':' salah'))+'</summary>'+
+      '<div class="body"><div class="qtext">'+it.q+'</div>'+
+      '<div class="ansline">'+optList+'</div>'+
+      '<div class="why2"><b>Pembahasan:</b> '+it.pemb+'</div></div></details>';
+  });
+  root.innerHTML=h;
+  $('#btn-retry').addEventListener('click',()=>{resetExam();go(20);});
+  $('#btn-review').addEventListener('click',()=>go(20));
+}
+
+/* ---------- slide refleksi diri ---------- */
+function initRefleksi(){
+  const mats=[['Translasi','\u279C Translasi'],['Refleksi','\uD83E\uDE9E Refleksi'],['Rotasi','\uD83D\uDD04 Rotasi'],['Dilatasi','\uD83D\uDD0D Dilatasi']];
+  const box=$('#star-box');
+  const rates=[0,0,0,0];
+  mats.forEach((m,i)=>{
+    const row=document.createElement('div');
+    row.className='starrow';
+    let stars='';
+    for(let k=1;k<=5;k++)stars+='<button type="button" class="star" data-k="'+k+'" aria-label="'+m[0]+' '+k+' bintang">\u2605</button>';
+    row.innerHTML='<span class="lbl">'+m[1]+'</span><span class="stars" data-i="'+i+'">'+stars+'</span>';
+    box.appendChild(row);
+    $$('.star',row).forEach(b=>{
+      b.addEventListener('click',()=>{
+        rates[i]=+b.dataset.k;
+        $$('.star',row).forEach((s,j)=>s.classList.toggle('on',j<rates[i]));
+        const avg=(rates.reduce((a,b)=>a+b,0)/4);
+        $('#star-msg').innerHTML='Nilaimu: Translasi '+rates[0]+'\u2605, Refleksi '+rates[1]+'\u2605, Rotasi '+rates[2]+'\u2605, Dilatasi '+rates[3]+'\u2605 \u2014 rata-rata '+Math.round(avg*10)/10+'\u2605. '+(avg>=4?'Mantap, kamu siap ujian!':(avg>=2.5?'Terus asah materi yang masih 2\u2605 lewat Lab & Kuis-nya.':'Buka ulang slide konsep & lab dulu \u2014 kamu pasti bisa!'));
+      });
+    });
+  });
+  const chks=$$('.ability');
+  chks.forEach(c=>{
+    c.addEventListener('change',()=>{
+      c.closest('.chk').classList.toggle('done',c.checked);
+      const n=chks.filter(x=>x.checked).length;
+      $('#chk-msg').innerHTML=n===0?'Belum ada yang dicentang \u2014 coba centang kemampuan yang sudah kamu kuasai!':
+        'Kamu merasa menguasai <b>'+n+' dari 5</b> kemampuan. '+(n===5?'Sempurna \u2014 kamu lulus materi ini! \uD83C\uDF93':(n>=3?'Sisanya bisa diperdalam lewat kuis ulangan. \uD83D\uDCAA':'Lanjutkan berlatih di slide Lab & Rumus Cepat!'));
+    });
+  });
+}
+
+/* ---------- slide penutup ---------- */
+let thanked=false;
+function onThanks(){
+  const el=$('#thanks-score');
+  if(RESULT){
+    const pct=Math.round(RESULT.ok/EXAM.length*100);
+    el.textContent='Skor ujian akhirmu: '+RESULT.ok+'/'+EXAM.length+' ('+pct+'%) \u2014 '+(pct>=70?'luar biasa, pertahankan! \uD83C\uDF1F':'tetap semangat, coba lagi ya! \uD83D\uDCAA');
+    if(pct>=70&&!thanked){thanked=true;setTimeout(burstConfetti,300);}
+  }else{
+    el.textContent='Kerjakan ujian akhir untuk melihat skormu di sini.';
+  }
+}
+
+/* ---------- inisialisasi ---------- */
+function init(){
+  $('#btn-start').addEventListener('click',()=>go(1));
+  $('#btn-prev').addEventListener('click',prevSlide);
+  $('#btn-next').addEventListener('click',nextSlide);
+  $('#btn-menu').addEventListener('click',openMenu);
+  $('#btn-menu-close').addEventListener('click',closeMenu);
+  $('#overlay').addEventListener('click',e=>{if(e.target===$('#overlay'))closeMenu();});
+  $('#btn-full').addEventListener('click',toggleFull);
+  $('#btn-restart').addEventListener('click',()=>go(0));
+  $('#btn-go-exam2').addEventListener('click',()=>go(20));
+  hooks[21]=renderResult;
+  hooks[24]=onThanks;
+  buildMenu();
+  initMini();
+  ilTrans();ilRefl();ilRot();ilDi();
+  initLabTrans();initLabRefl();initLabRot();initLabDi();
+  renderQuiz('quiz-translasi',DATA.materi.translasi.qs);
+  renderQuiz('quiz-refleksi',DATA.materi.refleksi.qs);
+  renderQuiz('quiz-rotasi',DATA.materi.rotasi.qs);
+  renderQuiz('quiz-dilatasi',DATA.materi.dilatasi.qs);
+  renderExam();
+  initRefleksi();
+  go(0);
+}
+init();
+  </script>
+</body>
+</html>
